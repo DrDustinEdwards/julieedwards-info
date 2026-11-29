@@ -9,6 +9,7 @@ import { fakeD1, migratedDb, site } from "./site.ts";
 const { createSiteClient } = await import("@dustinedwards/site-api/client");
 const { createSiteApi } = await import("@dustinedwards/site-api");
 const { d1SiteApiStore } = await import("@dustinedwards/site-api/store");
+const { memoryLimiter } = await import("@dustinedwards/site-api/testing");
 const { carrelSections } = await site("lib/carrel/sections.server.ts");
 
 test("a scheduled section goes live from the cron at its time, and the publish hooks hear it", async () => {
@@ -25,7 +26,7 @@ test("a scheduled section goes live from the cron at its time, and the publish h
   const api = createSiteApi({
     adapter,
     key,
-    limiter: { limit: async () => ({ success: true }) },
+    limiter: memoryLimiter(),
     store: d1SiteApiStore(env.DB),
     hooks: [
       { name: "spy", on: ["publish"], run: (e: (typeof heard)[number]) => void heard.push(e) },

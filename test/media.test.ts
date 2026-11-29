@@ -11,7 +11,7 @@ const { SiteApiError, createSiteClient, localClient } =
 const { runConformance } = await import("@dustinedwards/site-api/conformance");
 const { createSiteApi } = await import("@dustinedwards/site-api");
 const { d1SiteApiStore } = await import("@dustinedwards/site-api/store");
-const { memoryAdapter } = await import("@dustinedwards/site-api/testing");
+const { memoryAdapter, memoryLimiter } = await import("@dustinedwards/site-api/testing");
 const { carrelMediaAdapter } = await site("lib/carrel/media-adapter.server.ts");
 const { carrelSections } = await site("lib/carrel/sections.server.ts");
 const { libraryPhotos, loadContent } = await site("lib/content.server.ts");
@@ -150,7 +150,7 @@ test("the sections and the media group pass Carrel's conformance suite, a real u
   const api = createSiteApi({
     adapter,
     key,
-    limiter: { limit: async () => ({ success: true }) },
+    limiter: memoryLimiter(),
     store: d1SiteApiStore(env.DB),
   });
   const handle = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
