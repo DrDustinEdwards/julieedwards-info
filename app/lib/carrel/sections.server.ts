@@ -8,6 +8,7 @@ import { and, asc, desc, eq, isNotNull, lte, sql } from "drizzle-orm";
 import {
   contentVersion,
   NotFoundError,
+  orderAndPage,
   RefusedError,
   VersionConflictError,
   type ContentAdapter,
@@ -182,14 +183,8 @@ export function carrelSections(
               t.toLowerCase().includes(needle),
             )),
       );
-      const sort = query.sort ?? "updated";
-      const dir = query.dir ?? (sort === "title" ? "asc" : "desc");
-      const key = ORDER[sort];
-      rows.sort((a, b) => key(a).localeCompare(key(b)) * (dir === "asc" ? 1 : -1));
-      const start = Number(query.cursor) || 0;
-      const items = await Promise.all(rows.slice(start, start + query.limit).map(summaryOf));
-      const nextCursor = start + query.limit < rows.length ? String(start + query.limit) : null;
-      return { items, nextCursor, total: rows.length, sorted: { sort, dir } };
+      const { page, ...rest } = orderAndPage(rows, query, ORDER);
+      return { ...rest, items: await Promise.all(page.map(summaryOf)) };
     },
 
     async get(id) {
