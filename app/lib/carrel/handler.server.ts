@@ -27,7 +27,7 @@ export function carrelApi(env: Env, origin: string, stylesheets: string[]) {
   return standardSiteApi({
     adapter: createCarrelAdapter(env, { origin, stylesheets }),
     key: env.CARREL_SITE_KEY,
-    limiter: env.CARREL_RATE_LIMIT,
+    limiter: env.RATE_LIMITER,
     db: env.DB,
     indexNow: { origin: SITE_URL, key: INDEXNOW_KEY },
     hooks: ({ indexNow, purge, webmention }) => [
