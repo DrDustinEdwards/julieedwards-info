@@ -1,9 +1,9 @@
-// The header and footer every page shares. Server-rendered markup only: the header is Capsomer's
-// SiteHeader without hydration, and app/site.ts wires its sheet and theme button.
+// The header and footer every page shares, as the route and Carrel's preview draw them. Server-rendered only:
+// app/site.ts wires the header's sheet and theme button.
 import { Icon, iconChevronRight } from "capsomer/react/icons";
 import { SiteHeader } from "capsomer/react/site-header";
 import { copyright } from "capsomer/behavior/family-footer";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Content } from "~/lib/source";
 import { THEME_KEY } from "~/lib/theme";
 import { AppleMark } from "./AppleMark";
@@ -11,22 +11,31 @@ import { AppleMark } from "./AppleMark";
 /** Capsomer's trailing arrow: the julieedwards site setting hides it until the pointer or focus arrives. */
 export const Arrow = () => <Icon d={iconChevronRight} className="cap-arrow" />;
 
-export function Header({
-  name,
-  links: nav,
+/** `base` is "/" off the home page, so the section anchors and the wordmark lead back to it. */
+export function SiteChrome({
+  content,
   base = "",
+  children,
 }: {
-  name: string;
-  links: Content["site"]["nav"];
+  content: Content;
   base?: string;
+  children: ReactNode;
 }) {
-  // `base` is "/" off the home page, so the section anchors and the wordmark lead back to it.
+  return (
+    <>
+      <Header name={content.profile.name} nav={content.site.nav} base={base} />
+      <main id="main">{children}</main>
+      <Footer name={content.profile.name} site={content.site} />
+    </>
+  );
+}
+
+function Header({ name, nav, base }: { name: string; nav: Content["site"]["nav"]; base: string }) {
   const sections = nav.map((l) => ({
     id: l.href,
     label: l.label,
     href: l.href.startsWith("#") ? base + l.href : l.href,
   }));
-  // The page sends no React to the browser (hydrate={false}); /site.js wires the header (app/site.ts).
   return (
     <SiteHeader
       hydrate={false}
@@ -49,7 +58,7 @@ export function Header({
   );
 }
 
-export function Footer({ name, site }: { name: string; site: Content["site"] }) {
+function Footer({ name, site }: { name: string; site: Content["site"] }) {
   // Read once, in a lazy initializer, so the render itself stays pure (react/purity).
   const [line] = useState(() => copyright(name));
   return (

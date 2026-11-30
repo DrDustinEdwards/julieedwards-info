@@ -1,17 +1,17 @@
-// The site's side of Carrel's contract (@dustinedwards/site-api): the sections and their schedules (sections.server.ts), the media library (media-adapter.server.ts) and the preview.
-// No unpublish, trash, rename or delete (CLAUDE.md, Sections), no renderVersion (the page is drawn from sections, not stored HTML), no post fields.
+// The site's side of Carrel's contract (@dustinedwards/site-api). No renderVersion: the page is drawn from sections,
+// not stored HTML.
 import { renderToReadableStream } from "react-dom/server";
 import { previewDocument, RefusedError, type SiteAdapter } from "@dustinedwards/site-api";
 import { escapeHtml } from "@dustinedwards/site-runtime/html";
 import { notFoundReport } from "@dustinedwards/site-runtime/not-found";
-import { Footer, Header } from "~/components/Chrome";
+import { SiteChrome } from "~/components/Chrome";
 import { HomeSections } from "~/components/Sections";
 import { libraryPhotos, loadContent } from "~/lib/content.server";
 import { isSectionId, parseSection, SECTION_IDS, SECTIONS, type Content } from "~/lib/source";
 import { carrelMediaAdapter } from "./media-adapter.server";
 import { carrelSections, parsed } from "./sections.server";
 
-/** The page's own document attributes, so the stylesheet draws the preview as it draws the page. */
+/** The page's own document attributes, so the stylesheet draws the preview as it draws the page (root.tsx). */
 const ATTRIBUTES = {
   "data-theme": "light",
   "data-family": "forest",
@@ -37,13 +37,11 @@ export function createCarrelAdapter(
 
     ...carrelSections(env, log),
 
-    // The media library (media-adapter.server.ts): files a section names by address, as the About photo does.
     media: carrelMediaAdapter(env),
 
-    // The 404s workers/app.ts counts, for Carrel's report.
     insight: { notFound: (options) => notFoundReport(env.DB, options) },
 
-    // The home page as it would read with this source in place of its section's published one, from the site's own header, footer, components and stylesheet.
+    // The home page with this source in place of its section's published one.
     preview: {
       async render({ id, source }) {
         const target =
@@ -69,13 +67,9 @@ export function createCarrelAdapter(
         // Library pictures by their full address on this site, since the preview is shown on Carrel's origin.
         const photos = await libraryPhotos(env, next, options.origin);
         const stream = await renderToReadableStream(
-          <>
-            <Header name={next.profile.name} links={next.site.nav} />
-            <main id="main">
-              <HomeSections content={next} photos={photos} />
-            </main>
-            <Footer name={next.profile.name} site={next.site} />
-          </>,
+          <SiteChrome content={next}>
+            <HomeSections content={next} photos={photos} />
+          </SiteChrome>,
         );
         await stream.allReady;
         return page(SECTIONS[target].title, await new Response(stream).text());

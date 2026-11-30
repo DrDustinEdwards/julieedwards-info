@@ -73,10 +73,7 @@ function Priorities({ section }: { section: Content["priorities"] }) {
   );
 }
 
-/**
- * A media library picture: AVIF and WebP at the sizes its use offers, cropped by its box around its focal point. It is
- * below the hero, so it loads lazily and is never the page's priority image.
- */
+/** Below the hero, so it loads lazily. */
 function LibraryPicture({ photo }: { photo: LibraryPhoto }) {
   const picture = pictureProps(photo, { alt: photo.alt, focus: photo.focus });
   return <Picture picture={picture} />;

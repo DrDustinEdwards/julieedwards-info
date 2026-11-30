@@ -13,12 +13,10 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   const root = rootLoaderData<Awaited<ReturnType<typeof rootLoader>>>(matches);
   if (!root) return [{ title: "Privacy" }];
   const { profile } = root.content;
-  return pageHead(profile)({
+  return pageHead(profile, {
     path: PRIVACY_PATH,
     title: `Privacy | ${profile.name}`,
-    fullTitle: true,
     description: "What this site stores and sends.",
-    breadcrumbs: false,
   });
 };
 

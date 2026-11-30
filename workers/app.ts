@@ -11,25 +11,19 @@ import { carrelApi } from "../app/lib/carrel/handler.server";
 import { backup } from "../app/lib/backup.server";
 import { loadContent } from "../app/lib/content.server";
 import { serveMedia } from "../app/lib/media/serve.server";
-import { INDEXNOW_KEY, SITE_URL } from "../app/lib/site";
+import { BRAND_GREEN, INDEXNOW_KEY, SITE_URL } from "../app/lib/site";
 import { withSecurityHeaders } from "./security-headers";
 import { FONT_PRELOADS } from "../app/lib/preloads";
 
-// site-runtime's limiter class, bound as RATE_LIMITER (wrangler.jsonc); the operator API counts through it.
+// Bound as RATE_LIMITER (wrangler.jsonc).
 export { RateLimiter } from "@dustinedwards/site-runtime/rate-limit/durable-object";
 
-/**
- * The site's Worker: site-runtime's gateway, Renderer, request log and cron (./worker), with what is this site's own:
- * the bare host, its machine files, the operator tools, the media library and Carrel's site API.
- */
 const site = defineSite<Env>({
   name: "Julie Edwards",
   serverBuild: () => import("virtual:react-router/server-build") as Promise<ServerBuild>,
   mode: import.meta.env.MODE,
   withSecurityHeaders,
-  // www answers with a move, never a second copy of the site.
   canonical: { host: new URL(SITE_URL).hostname },
-  // robots.txt, ai.txt (named from the profile in D1), site.webmanifest and the IndexNow key file (Prelum ./files).
   files: (request, env) =>
     standardFiles({
       origin: SITE_URL,
@@ -43,8 +37,8 @@ const site = defineSite<Env>({
         return {
           name: profile.name,
           description: profile.description,
-          themeColor: "#15532E",
-          backgroundColor: "#15532E",
+          themeColor: BRAND_GREEN,
+          backgroundColor: BRAND_GREEN,
           lang: "en",
         };
       },
@@ -57,17 +51,15 @@ const site = defineSite<Env>({
       files: ["media"],
     }),
   steps: [
-    // The media library's files, each size cached at the edge (`caches.default` is the Workers runtime's).
+    // Each size cached at the edge.
     (request, env, _ctx, { url }) =>
       url.pathname.startsWith("/media/")
         ? serveMedia(request, env, (caches as CacheStorage & { default: Cache }).default)
         : undefined,
-    // Carrel's site API under /api/carrel/v1 and its preview links (site-api's step); a write it accepts (a section,
-    // a picture's alt text or crop) can change the page, so the stored page is purged after it.
     siteApiStep(async (env, kit) => carrelApi(env, kit.url.origin, await kit.stylesheets())),
   ],
   preloads: FONT_PRELOADS,
-  // Every public page has a Markdown copy at its path plus .md, which llms.txt promises, and llms-full.txt.
+  // A Markdown copy of every public page at its path plus .md, which llms.txt promises.
   wrap: (handler) =>
     markdownCopies(handler, {
       origin: SITE_URL,

@@ -1,5 +1,4 @@
-// The page's schema.org JSON-LD, built with Prelum's schema helpers. The details of
-// her husband are structured data about him, not her copy, so they live here rather than in D1.
+// The page's schema.org JSON-LD. Her husband's details are data about him, not her copy, so they are not in D1.
 import { thing, website } from "@drdustinedwards/site-helpers/schema";
 import { SITE_URL } from "./site";
 import type { Content } from "./source";
@@ -9,8 +8,7 @@ export function structuredData(profile: Content["profile"]) {
     name: profile.name,
     jobTitle: profile.office,
     url: SITE_URL,
-    // A library photo is named by its path; the graph names it in full. new URL, not Prelum absoluteUrl, which would
-    // leave a space or an accent unencoded.
+    // new URL, not Prelum absoluteUrl, which would leave a space or an accent unencoded.
     image: profile.images.about ? new URL(profile.images.about, SITE_URL).href : undefined,
     worksFor: {
       "@type": "EducationalOrganization",
