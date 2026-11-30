@@ -3,7 +3,7 @@ import { HomeSections } from "~/components/Sections";
 import { publicPageHeaders } from "@dustinedwards/site-runtime/edge-cache";
 import type { loader } from "~/root";
 
-// Stored at the edge until Carrel's next write purges it (workers/app.ts, site-runtime ./edge-cache).
+// Stored at the edge until Carrel's next write purges it.
 export const headers = () => publicPageHeaders();
 
 export default function Home() {

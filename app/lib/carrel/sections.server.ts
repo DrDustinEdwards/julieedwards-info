@@ -1,9 +1,5 @@
-// The site's side of Carrel's contract (@dustinedwards/site-api) for the page's copy, over the `sections` table: the content group and its schedules.
-// The page is a fixed set of sections (app/lib/source.ts SECTIONS); a content id is a section id. Carrel edits, schedules and publishes them;
-// none is added, taken down, renamed, trashed or deleted (CLAUDE.md, Sections), so unpublish is refused and those routes answer 501.
-// A save lands in `draft` and publish moves it to `published`; every write first copies the row into section_revisions with Carrel's changeId.
-// A draft's publish_at is run by the per-minute cron (workers/app.ts, runSchedules) through `schedules.apply`.
-// The version hashes the published and draft sources with the schedule, so a change to one section never moves another.
+// Carrel's content and schedules groups over the `sections` table. A content id is a section id; none is added, taken
+// down, renamed, trashed or deleted (CLAUDE.md, Sections). Every write first copies the row into section_revisions.
 import { and, asc, desc, eq, isNotNull, lte, sql } from "drizzle-orm";
 import {
   contentVersion,
@@ -30,7 +26,6 @@ const KIND = "section";
 /** The author of a change that named no one: the site itself. */
 const OWNER = "julieedwards";
 
-/** What a publish or a cancel leaves of a schedule. */
 const UNSCHEDULED = { publishAt: null, scheduleChangeId: null, scheduledAt: null } satisfies Fields;
 
 const versionOf = (s: Snapshot): Promise<string> =>
@@ -38,7 +33,7 @@ const versionOf = (s: Snapshot): Promise<string> =>
     s.publishAt ? [s.published, s.draft, s.publishAt, s.scheduleChangeId] : [s.published, s.draft],
   );
 
-/** A section is always live; a draft or a schedule waiting is `hasDraft` and `scheduledUpdate`. */
+/** A section is always live; a waiting draft or schedule is `hasDraft` and `scheduledUpdate`. */
 const STATUS = "published" as const;
 
 const scheduledUpdate = (row: Snapshot) =>
@@ -71,7 +66,6 @@ export function parsed(id: SectionId, source: string) {
   }
 }
 
-/** The list's orderings: the dates newest first and titles A to Z unless `dir` says otherwise. */
 const ORDER = {
   updated: (r: SectionRow) => r.updatedAt,
   published: (r: SectionRow) => r.publishedAt,
@@ -160,11 +154,10 @@ export function carrelSections(
     );
 
   const content: ContentAdapter = {
-    // kind is always "section"; published compares publishedAt. A section has no tags and no authors.
     filters: ["kind", "published"],
     publishedAtSettable: true,
     hasDraft: true,
-    // Kept in the profile section (~/lib/source, Search), whose description is the page's.
+    // In the profile section (~/lib/source, Search).
     searchFields: SEARCH_FIELDS,
 
     async list(query) {
@@ -250,8 +243,7 @@ export function carrelSections(
         .from(sectionRevisions)
         .where(eq(sectionRevisions.sectionId, id))
         .orderBy(desc(sectionRevisions.id));
-      // The section as it stands is the newest revision: the kept rows are the states before each change, so
-      // without it the live version (and who published it) would not show in Carrel's history until the next edit.
+      // The kept rows are the states before each change, so the section as it stands leads the history.
       const currentVersion = await versionOf(row);
       const kept = await Promise.all(
         rows.map(async (r) => ({

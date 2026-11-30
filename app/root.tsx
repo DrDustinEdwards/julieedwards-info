@@ -13,10 +13,10 @@ import { ErrorPage, errorTitle } from "capsomer/react/error-page";
 import { iconLinks } from "@drdustinedwards/site-helpers/icons";
 import { jsonLd } from "@drdustinedwards/site-helpers/schema";
 import type { Route } from "./+types/root";
-import { Footer, Header } from "./components/Chrome";
+import { SiteChrome } from "./components/Chrome";
 import { getEnv } from "@dustinedwards/site-runtime/context";
 import { loadContent } from "./lib/content.server";
-import { pageHead } from "./lib/site";
+import { BRAND_GREEN, pageHead } from "./lib/site";
 import { structuredData } from "./lib/structured-data";
 import { THEME_SCRIPT } from "./lib/theme";
 import { ThemeColor } from "capsomer/react/theme-switch";
@@ -29,7 +29,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 export const meta: Route.MetaFunction = ({ loaderData: data, error, location }) => {
   if (!data) return [{ title: "Error" }];
   const { profile, site } = data.content;
-  // The error path writes its own title and no home canonical or JSON-LD: a 404 is not the home page.
+  // A 404 is not the home page: no home canonical or JSON-LD.
   if (error) {
     const notFound = isRouteErrorResponse(error) && error.status === 404;
     return [
@@ -40,21 +40,18 @@ export const meta: Route.MetaFunction = ({ loaderData: data, error, location }) 
       },
     ];
   }
-  // The home page's head is below; another page (the accessibility statement) writes its own.
+  // Another page writes its own head.
   if (location.pathname !== "/") return [];
   return [
-    // The one page, so its WebPage has no trail.
-    // The profile's search fields, where set: the <title> (the share card keeps the name and office), card, canonical, noindex.
-    ...pageHead(profile)({
+    // The profile's search fields, where set; the share card keeps the name and office.
+    ...pageHead(profile, {
       path: "/",
       title: profile.searchTitle || `${profile.name} | ${profile.office}`,
       socialTitle: `${profile.name} | ${profile.office}`,
-      fullTitle: true,
       description: profile.description,
       image: data.shareImage,
       canonical: profile.canonical || undefined,
       noindex: profile.noindex,
-      breadcrumbs: false,
     }),
     ...structuredData(profile).map(jsonLd),
   ];
@@ -62,12 +59,11 @@ export const meta: Route.MetaFunction = ({ loaderData: data, error, location }) 
 
 export const links: Route.LinksFunction = () => iconLinks();
 
-const THEME_COLOR = { light: "#ffffff", dark: "#15532E" };
+const THEME_COLOR = { light: "#ffffff", dark: BRAND_GREEN };
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData<typeof loader>("root");
   const content = data?.content;
-  // The header's links are anchors on the home page; on another page they point back to it.
   const base = useLocation().pathname === "/" ? "" : "/";
   return (
     <html lang="en" data-family="forest" data-cap-site="julieedwards">
@@ -84,9 +80,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {content ? (
           <>
-            <Header name={content.profile.name} links={content.site.nav} base={base} />
-            <main id="main">{children}</main>
-            <Footer name={content.profile.name} site={content.site} />
+            <SiteChrome content={content} base={base}>
+              {children}
+            </SiteChrome>
             <script {...SITE_SCRIPT} defer />
           </>
         ) : (
@@ -105,7 +101,7 @@ export function ErrorBoundary() {
   const error = useRouteError();
   const data = useRouteLoaderData<typeof loader>("root");
   const notFound = data?.content.site.notFound;
-  // A 404 says the site's own D1 copy; the Layout already holds the page's main.
+  // The Layout already holds the page's main.
   const words =
     isRouteErrorResponse(error) && error.status === 404 && notFound
       ? { title: notFound.title, text: notFound.body, homeLabel: notFound.cta }

@@ -10,9 +10,7 @@ import type { Route } from "./+types/accessibility";
 import type { loader as rootLoader } from "~/root";
 import { ACCESSIBILITY_REVIEWED, pageHead } from "~/lib/site";
 
-// The statement is the network's shared text (Prelum); the name, the contact, the date and the two facts about the build
-// are this site's: its look is Capsomer's forest family, and its links in running text are underlined (Capsomer v0.53.0
-// draws them in the link color at the text's weight). It is not her copy, so it is not in D1.
+// The network's shared statement (Prelum) with this site's facts. Not her copy, so it is not in D1.
 
 export const headers = () => publicPageHeaders();
 
@@ -31,12 +29,10 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   if (!root) return [{ title: "Accessibility statement" }];
   const { profile } = root.content;
   const statement = statementFor(profile);
-  return pageHead(profile)({
+  return pageHead(profile, {
     path: ACCESSIBILITY_PATH,
     title: `${statement.title} | ${profile.name}`,
-    fullTitle: true,
     description: statement.description,
-    breadcrumbs: false,
   });
 };
 

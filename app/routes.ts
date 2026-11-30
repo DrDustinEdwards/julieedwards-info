@@ -7,6 +7,5 @@ export default [
   route("sitemap.xml", "routes/sitemap.ts"),
   route("llms.txt", "routes/llms.ts"),
   route("health", "routes/health.ts"),
-  // Anything else is the 404 page, in the site's own chrome (root ErrorBoundary).
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
