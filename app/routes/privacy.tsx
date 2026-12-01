@@ -16,7 +16,8 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   return pageHead(profile, {
     path: PRIVACY_PATH,
     title: `Privacy | ${profile.name}`,
-    description: "What this site stores and sends.",
+    description:
+      "What this site stores and sends: no accounts, forms, cookies or ads, and how page views and email are handled.",
   });
 };
 
