@@ -50,7 +50,7 @@
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2",
     "vite": "8.3.8",
-    "wrangler": "4.168.0"
+    "wrangler": "4.169.1"
   },
   "allowScripts": {
     "esbuild": true,
