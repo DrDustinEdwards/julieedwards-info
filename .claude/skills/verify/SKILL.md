@@ -54,10 +54,7 @@ sandbox cannot reach).
 
 The repo has no browser driver; use the container's Playwright. In a cloud session
 `require('playwright')` works from any directory in a `.cjs` script and
-`chromium.launch()` needs no options. Write the script in the session's scratchpad.
-Name each step as a person would say it, act through roles and labels, assert what the
-person should see, collect console and page errors, and keep a screenshot of the end
-state.
+`chromium.launch()` needs no options. Write the driver as devkit docs/verify.md says.
 
 ```js
 // <scratchpad>/drive.cjs: cd <scratchpad> && node drive.cjs http://localhost:5317/
@@ -66,20 +63,7 @@ const { chromium } = require("playwright");
   const base = process.argv[2];
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  const errors = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("pageerror", (e) => errors.push(String(e)));
-  const log = [];
-  async function step(name, fn) {
-    try {
-      await fn();
-      log.push(`ok   ${name}`);
-    } catch (e) {
-      log.push(`FAIL ${name}: ${e.message.split("\n")[0]}`);
-      await page.screenshot({ path: "fail.png", fullPage: true });
-      throw e;
-    }
-  }
+  // errors, log and step(): the helpers in devkit docs/verify.md
   try {
     await step("open the home page", async () => {
       const r = await page.goto(base);
@@ -118,10 +102,7 @@ const { chromium } = require("playwright");
 ```
 
 The page is one page of sections, so the changed flow is usually a section's look, the
-header's anchors and mobile sheet, the theme button, or a second route. Drive the whole
-flow (act, see the result, reload and see it hold); repeat the end state at 390 px and
-in dark mode (`page.setViewportSize`, `page.emulateMedia({ colorScheme: "dark" })`)
-when the change is responsive or themed. `/site.js` (`app/site.ts`) wires the header
+header's anchors and mobile sheet, the theme button, or a second route. `/site.js` (`app/site.ts`) wires the header
 and theme, so a script-off pass (`browser.newContext({ javaScriptEnabled: false })`)
 should still show all the copy.
 
@@ -132,7 +113,7 @@ properties of null (setting 'hidden')` and `Cannot read properties of null (read
 net::ERR_TUNNEL_CONNECTION_FAILED` for the profile photo on
 `content.julieedwards.info`. Anything else in the list is a finding.
 
-Stop the dev server by PID, never `pkill` by name. `npm run dev` leaves
+Stop the dev server you started. `npm run dev` leaves
 `react-router dev` running when its own process is killed, so find it by the port
 (only your server holds it, thanks to `--strictPort`), and remove `.dev.vars` and
 `wrangler.jsonc` if you made them:
@@ -164,7 +145,6 @@ says `-- contract: <reason>`) and `npm run bloat`. A new migration also goes in
 
 Follow the Rules and the report in [devkit's docs/verify.md](https://github.com/DrDustinEdwards/devkit/blob/main/docs/verify.md). For this repo:
 
-- Stop the server by PID, never `pkill` by name.
 - The live check after a merge is CI's
   `deploy` job (`.github/workflows/ci.yml`, while `CF_DEPLOY` is `true`): it waits for
   https://julieedwards.info/health to report the commit, checks the home page and rolls
