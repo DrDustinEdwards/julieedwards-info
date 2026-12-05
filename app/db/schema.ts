@@ -7,10 +7,6 @@ export const sections = sqliteTable("sections", {
   draft: text("draft"),
   publishedAt: text("published_at").notNull(),
   updatedAt: text("updated_at").notNull(),
-  // The draft's schedule from Carrel; NULL while none waits.
-  publishAt: text("publish_at"),
-  scheduleChangeId: text("schedule_change_id"),
-  scheduledAt: text("scheduled_at"),
   // Who made the state the section holds (Carrel's actor); NULL where the change named no one.
   updatedBy: text("updated_by"),
 });

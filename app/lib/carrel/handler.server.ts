@@ -27,15 +27,11 @@ export function carrelApi(env: Env, origin: string, stylesheets: string[]) {
     limiter: env.RATE_LIMITER,
     db: env.DB,
     indexNow: { origin: SITE_URL, key: INDEXNOW_KEY },
-    hooks: ({ indexNow, purge, webmention }) => [
-      onPublish(indexNow),
-      onPublish(purge),
-      onPublish(webmention, true),
-    ],
+    hooks: ({ indexNow, webmention }) => [onPublish(indexNow), onPublish(webmention, true)],
   });
 }
 
-/** The per-minute cron's job: due schedules go live with a publish's hooks; a failure is tried next minute. */
-export async function runCarrelSchedules(env: Env, now: Date): Promise<void> {
-  await carrelApi(env, SITE_URL, []).runSchedulesOrThrow({ now });
+/** The per-minute cron's job: site-api's maintenance (failed hooks, the store). Carrel holds scheduled changes. */
+export async function runCarrelMaintenance(env: Env, now: Date): Promise<void> {
+  await carrelApi(env, SITE_URL, []).runMaintenance({ now });
 }
