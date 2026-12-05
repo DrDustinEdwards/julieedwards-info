@@ -160,20 +160,12 @@ Before the pull request also run `npm run typecheck`, `npm run lint`,
 says `-- contract: <reason>`) and `npm run bloat`. A new migration also goes in
 `app/db/schema.ts`.
 
-## Rules
+## Rules and report
 
-A failed step is a finding about the change: fix the code and rerun the same script;
-never add a sleep, retry or looser selector. Stop the server by PID, never `pkill` by
-name.
+Follow the Rules and the report in [devkit's docs/verify.md](https://github.com/DrDustinEdwards/devkit/blob/main/docs/verify.md). For this repo:
 
-## The report
-
-Put this in the reply and the pull request body:
-
-- First line: verified, partly verified (and what was not), or failed.
-- Each step's ok or FAIL line verbatim, the console errors line, the test summary lines
-  (`tests`, `pass`, `fail`), and the end-state screenshot attached.
-- Not verified: what local cannot show (above). The live check after a merge is CI's
+- Stop the server by PID, never `pkill` by name.
+- The live check after a merge is CI's
   `deploy` job (`.github/workflows/ci.yml`, while `CF_DEPLOY` is `true`): it waits for
   https://julieedwards.info/health to report the commit, checks the home page and rolls
   back on a failure.
