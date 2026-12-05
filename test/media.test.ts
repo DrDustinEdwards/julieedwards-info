@@ -170,7 +170,6 @@ test("the sections and the media group pass Carrel's conformance suite, a real u
   for (const capability of [
     "replay",
     "previewLinks",
-    "scheduledUpdates",
     "contentPublishedAt",
     "mediaAlt",
     "mediaTags",
@@ -194,7 +193,8 @@ test("the sections and the media group pass Carrel's conformance suite, a real u
   }
   // A fixed set of sections: none is added, deleted, renamed or trashed, and Carrel is told so before it asks.
   assert.deepEqual(capabilities.contentFilters, ["kind", "published"]);
-  for (const capability of ["contentDelete", "contentRename", "contentTrash"])
+  // Carrel holds a scheduled update and publishes it at its time, so the site offers none.
+  for (const capability of ["contentDelete", "contentRename", "contentTrash", "scheduledUpdates"])
     assert.equal(capabilities[capability], undefined, capability);
 });
 
