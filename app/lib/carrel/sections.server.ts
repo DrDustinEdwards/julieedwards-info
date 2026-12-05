@@ -1,5 +1,5 @@
 // Carrel's content and schedules groups over the `sections` table. A content id is a section id; none is added, taken
-// down, renamed, trashed or deleted (CLAUDE.md, Sections). Every write first copies the row into section_revisions.
+// down, renamed, trashed or deleted. Every write first copies the row into section_revisions.
 import { and, asc, desc, eq, isNotNull, lte, sql } from "drizzle-orm";
 import {
   contentVersion,
