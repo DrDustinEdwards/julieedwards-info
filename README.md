@@ -38,9 +38,8 @@ delete read the sections' published text and waiting drafts, so a file a section
   through the Images binding, `app/lib/media/serve.server.ts`), then React Router; every response gets the
   site-runtime security headers, and `www` answers with a 301 to the apex. The build writes the same set into
   the static files' `public/_headers` (`site-runtime-headers`, the `headers` script), since those never reach the Worker. 404s are
-  counted per path and referring host (site-runtime `./not-found`). Every minute a cron publishes the sections whose
-  time has come (site-api's `runSchedules`, with the IndexNow, page purge and webmention hooks a Carrel publish runs);
-  the nightly cron runs the d1-dump backup, the media files backup and the 404 prune. Both go through site-runtime
+  counted per path and referring host (site-runtime `./not-found`). Every minute a cron runs site-api's maintenance
+  (failed hooks run again; Carrel holds a scheduled section and publishes it at its time); the nightly cron runs the d1-dump backup, the media files backup and the 404 prune. Both go through site-runtime
   `runJobs`; `/health` reports the backups' age, the MEDIA bucket and the jobs. `.github/workflows/restore-drill.yml` restores the newest dump weekly.
 - The page ships no React to the browser: `/site.js` (`app/site.ts`, bundled by
   `vite.config.ts`) runs Capsomer's site header and theme button and the scroll reveal, and the pre-paint theme script is trusted by hash.

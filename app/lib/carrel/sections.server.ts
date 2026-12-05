@@ -1,6 +1,6 @@
-// Carrel's content and schedules groups over the `sections` table. A content id is a section id; none is added, taken
+// Carrel's content group over the `sections` table. A content id is a section id; none is added, taken
 // down, renamed, trashed or deleted. Every write first copies the row into section_revisions.
-import { and, asc, desc, eq, isNotNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   contentVersion,
   NotFoundError,
@@ -9,35 +9,25 @@ import {
   VersionConflictError,
   type ContentAdapter,
   type ContentSummary,
-  type SchedulesAdapter,
+  utc,
   type WriteResult,
 } from "@dustinedwards/site-api";
 import { SEARCH_FIELDS } from "@dustinedwards/site-api/frontmatter";
-import { utc } from "@dustinedwards/site-api/schedules";
 import { getDb } from "~/db/index.server";
 import { sectionRevisions, sections, type SectionRow } from "~/db/schema";
 import { isSectionId, parseSection, SECTIONS, SourceError, type SectionId } from "~/lib/source";
 
-type Snapshot = Pick<SectionRow, "published" | "draft"> &
-  Partial<Pick<SectionRow, "publishAt" | "scheduleChangeId">>;
+type Snapshot = Pick<SectionRow, "published" | "draft">;
 type Fields = Partial<Omit<SectionRow, "id" | "updatedAt" | "updatedBy">>;
 
 const KIND = "section";
 /** The author of a change that named no one: the site itself. */
 const OWNER = "julieedwards";
 
-const UNSCHEDULED = { publishAt: null, scheduleChangeId: null, scheduledAt: null } satisfies Fields;
+const versionOf = (s: Snapshot): Promise<string> => contentVersion([s.published, s.draft]);
 
-const versionOf = (s: Snapshot): Promise<string> =>
-  contentVersion(
-    s.publishAt ? [s.published, s.draft, s.publishAt, s.scheduleChangeId] : [s.published, s.draft],
-  );
-
-/** A section is always live; a waiting draft or schedule is `hasDraft` and `scheduledUpdate`. */
+/** A section is always live; a waiting draft is `hasDraft`. Carrel holds a scheduled update and publishes it then. */
 const STATUS = "published" as const;
-
-const scheduledUpdate = (row: Snapshot) =>
-  row.publishAt ? { publishAt: row.publishAt, changeId: row.scheduleChangeId! } : null;
 
 async function summaryOf(row: SectionRow): Promise<ContentSummary> {
   const section = SECTIONS[row.id as SectionId];
@@ -47,10 +37,8 @@ async function summaryOf(row: SectionRow): Promise<ContentSummary> {
     title: section.title,
     status: STATUS,
     path: section.anchor,
-    publishAt: null,
     publishedAt: row.publishedAt,
     hasDraft: row.draft !== null,
-    scheduledUpdate: scheduledUpdate(row),
     updatedAt: row.updatedAt,
     version: await versionOf(row),
   };
@@ -75,7 +63,7 @@ const ORDER = {
 export function carrelSections(
   env: Env,
   log: (entry: Record<string, unknown>) => void = console.log,
-): { content: ContentAdapter; schedules: SchedulesAdapter } {
+): { content: ContentAdapter } {
   const db = getDb(env);
 
   async function find(id: string): Promise<SectionRow | null> {
@@ -119,39 +107,8 @@ export function carrelSections(
     const after = { ...row, ...fields };
     const version = await versionOf(after);
     log({ event: `carrel.${event}`, id, version, changeId });
-    return { id, version, status: STATUS, changeId, scheduledUpdate: scheduledUpdate(after) };
+    return { id, version, status: STATUS, changeId };
   }
-
-  // The section's draft, or the source sent, goes live at publishAt. Scheduling the live text again is nothing to do.
-  const schedule = (
-    id: string,
-    input: {
-      source?: string;
-      publishAt: string;
-      expectedVersion: string;
-      changeId: string;
-      actor?: { name: string };
-    },
-  ) =>
-    write(
-      "schedule",
-      id,
-      input.changeId,
-      input.expectedVersion,
-      (row) => {
-        const source = input.source ?? row.draft;
-        if (source === null || source === row.published)
-          throw new RefusedError("Nothing differs from the live section; save the change first.");
-        parsed(id as SectionId, source);
-        return {
-          draft: source,
-          publishAt: utc(input.publishAt),
-          scheduleChangeId: input.changeId,
-          scheduledAt: new Date().toISOString(),
-        };
-      },
-      input.actor,
-    );
 
   const content: ContentAdapter = {
     filters: ["kind", "published"],
@@ -199,9 +156,7 @@ export function carrelSections(
         input.expectedVersion,
         (row) => {
           parsed(id as SectionId, input.source);
-          return input.source === row.published
-            ? { draft: null, ...UNSCHEDULED }
-            : { draft: input.source };
+          return input.source === row.published ? { draft: null } : { draft: input.source };
         },
         input.actor,
       ),
@@ -218,15 +173,11 @@ export function carrelSections(
           return {
             published: source,
             draft: null,
-            ...UNSCHEDULED,
             publishedAt: utc(input.publishedAt ?? new Date()),
           };
         },
         input.actor,
       ),
-
-    // A section is always live, so the package sends a schedule to schedules.update below.
-    schedule,
 
     async unpublish(id) {
       if (!(await find(id))) throw new NotFoundError();
@@ -277,72 +228,5 @@ export function carrelSections(
     },
   };
 
-  const schedules: SchedulesAdapter = {
-    async get(id) {
-      const row = await find(id);
-      if (!row?.publishAt || row.draft === null) return null;
-      return {
-        id,
-        source: row.draft,
-        publishAt: row.publishAt,
-        changeId: row.scheduleChangeId!,
-        scheduledAt: row.scheduledAt!,
-      };
-    },
-
-    update: schedule,
-
-    async cancel(id, input) {
-      if (!(await find(id))) throw new NotFoundError();
-      return write(
-        "unschedule",
-        id,
-        input.changeId,
-        input.expectedVersion,
-        (row) => {
-          if (!row.publishAt) throw new RefusedError("Nothing is scheduled for this section.");
-          return UNSCHEDULED;
-        },
-        input.actor,
-      );
-    },
-
-    async due({ now, limit }) {
-      const rows = await db
-        .select()
-        .from(sections)
-        .where(and(isNotNull(sections.publishAt), lte(sections.publishAt, utc(now))))
-        .orderBy(asc(sections.publishAt), asc(sections.id))
-        .limit(limit);
-      return rows.map((r) => ({
-        id: r.id,
-        kind: "publish" as const,
-        publishAt: r.publishAt!,
-        changeId: r.scheduleChangeId!,
-      }));
-    },
-
-    // Only the schedule that was listed, once its time has come: a cancel, a reschedule or a publish in between wins.
-    async apply(id, due) {
-      const row = await find(id);
-      if (
-        due.kind !== "publish" ||
-        !row ||
-        row.draft === null ||
-        row.publishAt !== due.publishAt ||
-        row.scheduleChangeId !== due.changeId
-      )
-        return null;
-      if (Date.parse(due.publishAt) > due.now.getTime()) return null;
-      const source = row.draft;
-      return write("schedule.publish", id, due.changeId, await versionOf(row), () => ({
-        published: source,
-        draft: null,
-        ...UNSCHEDULED,
-        publishedAt: due.publishAt,
-      }));
-    },
-  };
-
-  return { content, schedules };
+  return { content };
 }
