@@ -2,7 +2,8 @@ import { llmsResponse } from "@drdustinedwards/site-helpers/llms";
 import type { Route } from "./+types/llms";
 import { getEnv } from "@dustinedwards/site-runtime/context";
 import { loadContent } from "~/lib/content.server";
-import { SITE_URL } from "~/lib/site";
+import { ACCESSIBILITY_PATH } from "@drdustinedwards/site-helpers/accessibility";
+import { PRIVACY_PATH, SITE_URL } from "~/lib/site";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { content } = await loadContent(getEnv(context));
@@ -30,6 +31,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
                   url: SITE_URL,
                   description: "CV, publications, and contact.",
                 },
+                { title: "Accessibility", url: `${SITE_URL}${ACCESSIBILITY_PATH}` },
+                { title: "Privacy", url: `${SITE_URL}${PRIVACY_PATH}` },
               ],
             },
           ]),

@@ -263,7 +263,6 @@ export function parseSection<K extends SectionId>(id: K, source: string): Conten
   for (const [key, shape] of Object.entries(section.fields)) {
     if (!(key in out)) throw new SourceError(`"${key}" is missing.`);
     check(key, shape, out[key]);
-    if (URL_FIELDS.has(key)) urlProblem(key, out[key]);
   }
   const body = normalized.slice(close + 4).replace(/^\n/, "");
   if (section.body === "paragraphs") out.paragraphs = paragraphsOf(body);

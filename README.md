@@ -8,7 +8,7 @@ React Router 8 on a Cloudflare Worker, with the page's copy in D1 (Drizzle) and 
     cp wrangler.jsonc.example wrangler.jsonc
     cp .dev.vars.example .dev.vars
     npm install
-    npm run db:migrate   # creates the local D1 and seeds the copy
+    npm run db:migrate   # creates the local D1 and writes the copy
     npm run dev          # http://localhost:5173
 
 Local dev runs without a Cloudflare sign-in (`remoteBindings: false` in `vite.config.ts`). A media suggestion
@@ -16,14 +16,19 @@ calls Anthropic with `ANTHROPIC_API_KEY`; without that key in `.dev.vars` it is 
 
 ## Edit content
 
-The copy is ten sections in D1 (the CV's, since 2026-12-06; the school board campaign copy is kept in `archived_sections`) (`app/lib/source.ts` lists them and their fields). Carrel edits them
-through the site API at `/api/carrel/v1` (`app/lib/carrel/sections.server.ts`): a save is a draft nobody sees, a
-publish puts it on the page; Carrel holds a scheduled update and publishes it at its time. A
-retried write answers what it answered the first time, and a preview link Carrel makes (`/preview/<token>`) shows a
-section's current draft to anyone holding it until it expires (site-api's store, `drizzle/0006_site_api_store.sql`).
-A section is never added, taken down, renamed, trashed or deleted.
-`drizzle/0001_seed.sql` is the copy the site started with. A new image host also goes in the policy's
-`img` sources in `workers/security-headers.ts`.
+The copy is ten sections in D1 (`app/lib/source.ts` lists them and their fields). The page is her CV: the profile,
+education, positions, courses taught, professional development, publications, awards, service and contact, and
+one section for the navigation, footer and 404 page. An entry in a CV section is a line `## 2022 to present | Title`
+followed by one paragraph for the place; neighboring entries at the same place are drawn as one row. The
+publications are plain paragraphs, one per reference. Carrel edits them through the site API at `/api/carrel/v1`
+(`app/lib/carrel/sections.server.ts`): a save is a draft nobody sees, a publish puts it on the page; Carrel holds a
+scheduled update and publishes it at its time. A retried write answers what it answered the first time, and a
+preview link Carrel makes (`/preview/<token>`) shows a section's current draft to anyone holding it until it expires
+(site-api's store, `drizzle/0006_site_api_store.sql`). A section is never added, taken down, renamed, trashed or
+deleted. `drizzle/0001_seed.sql` is the copy the site started with, and `drizzle/0011_cv_sections.sql` turned it into
+the CV; the earlier school board copy is kept in the `archived_sections` table and in Carrel's history. A new image
+host also goes in the policy's `img` sources in `workers/security-headers.ts`; today the page draws only its own
+library pictures.
 
 Pictures come from the media library Carrel's media page manages (`app/lib/carrel/media-adapter.server.ts`):
 the files in the `MEDIA` bucket under `uploads/`, their alt text, tags, credit and history in D1
@@ -42,4 +47,4 @@ delete read the sections' published text and waiting drafts, so a file a section
   (failed hooks run again); the nightly cron runs the d1-dump backup, the media files backup and the 404 prune. Both go through site-runtime
   `runJobs`; `/health` reports the backups' age, the MEDIA bucket and the jobs. `.github/workflows/restore-drill.yml` restores the newest dump weekly.
 - The page ships no React to the browser: `/site.js` (`app/site.ts`, bundled by
-  `vite.config.ts`) runs Capsomer's site header and theme button and the scroll reveal, and the pre-paint theme script is trusted by hash.
+  `vite.config.ts`) runs Capsomer's site header and theme button, and the pre-paint theme script is trusted by hash.

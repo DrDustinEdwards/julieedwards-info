@@ -1,7 +1,6 @@
 /* julieedwards.info on Capsomer. */
 @layer reset, cap;
 @import "@fontsource/montserrat/latin-400.css";
-@import "@fontsource/montserrat/latin-500.css";
 @import "@fontsource/montserrat/latin-600.css";
 @import "@fontsource/open-sans/latin-400.css";
 @import "capsomer/tokens.css";
@@ -144,17 +143,22 @@ section {
   border-block-start: 0;
   padding-block-start: 0;
 }
-.cv-when,
-.cv-title {
+/* Each entry keeps its dates beside its title, on the row's own columns, so a place shared by several entries
+   is written once and no date is left floating over the wrong title. */
+.cv-entries,
+.cv-entry {
   display: grid;
+  grid-column: 1 / 3;
+  grid-template-columns: subgrid;
+  align-items: baseline;
 }
-.cv-when span {
+.cv-when {
   font-family: var(--font-ui);
   font-size: 0.85rem;
   font-weight: var(--weight-semibold);
   color: var(--accent-text);
 }
-.cv-title b {
+.cv-title {
   font-family: var(--font-ui);
   font-weight: var(--weight-semibold);
   line-height: 1.45;
@@ -187,8 +191,7 @@ section {
 .accessibility-statement :is(h2, ul) {
   margin-block-start: var(--space-6);
 }
-/* FOOTER: Capsomer's site footer with quiet links, in the header's face, its small print and links at the
-   old site's sizes. */
+/* FOOTER: Capsomer's site footer with quiet links, in the header's face. */
 .cap-site-footer {
   font-family: var(--font-ui);
 }
@@ -229,6 +232,17 @@ section {
   .cv-row {
     grid-template-columns: 1fr;
     row-gap: var(--space-1);
+  }
+  .cv-entries,
+  .cv-entry {
+    grid-column: 1;
+    grid-template-columns: 1fr;
+  }
+  .cv-entries {
+    row-gap: var(--space-2);
+  }
+  .cv-entry {
+    row-gap: 0;
   }
   .footer-inner {
     flex-direction: column-reverse;

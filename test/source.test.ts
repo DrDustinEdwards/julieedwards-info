@@ -61,10 +61,10 @@ test("the profile keeps site-api's search fields when set, drops a blank one, an
   const profile = sources.get("profile")!;
   const withSearch = profile.replace(
     "\n---\n",
-    '\nsearchTitle: "Julie Edwards for school board"\nimageAlt: ""\nnoindex: true\n---\n',
+    '\nsearchTitle: "Julie Edwards, CV"\nimageAlt: ""\nnoindex: true\n---\n',
   );
   const parsed = parseSection("profile", withSearch);
-  assert.equal(parsed.searchTitle, "Julie Edwards for school board");
+  assert.equal(parsed.searchTitle, "Julie Edwards, CV");
   assert.equal(parsed.noindex, true);
   assert.equal("imageAlt" in parsed, false);
   assert.deepEqual(parseSection("profile", renderSection("profile", parsed)), parsed);

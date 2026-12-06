@@ -6,8 +6,8 @@ description: Use before committing or opening a pull request that changes what j
 # Verify a julieedwards.info change
 
 Do it before every commit that touches `app/`, `workers/` or `drizzle/`, and before the
-pull request. The copy you see locally is the seed in `drizzle/0001_seed.sql`; never
-invent copy to see a layout.
+pull request. The copy you see locally is what the migrations in `drizzle/` leave in D1
+(`0011_cv_sections.sql` is the CV); never invent copy to see a layout.
 
 ## 1. Boot the site on a local D1
 
@@ -22,7 +22,7 @@ npm run db:migrate
 ```
 
 `db:migrate` applies `drizzle/` to the local D1 under `.wrangler/state`, and
-`0001_seed.sql` is the page's copy, so there is nothing else to seed. Local dev needs no
+the migrations are the page's copy, so there is nothing else to seed. Local dev needs no
 Cloudflare sign-in.
 
 Check the port is free, then start Vite (`npm run dev` runs `npm run headers` first).
@@ -41,14 +41,14 @@ curl -s http://localhost:5317/ | grep -o '<title>[^<]*'
 curl -s http://localhost:5317/health | head -c 80
 ```
 
-The title is `Julie Edwards | Bluff Dale ISD School Board Trustee` and `/health`
+The title is `Julie Edwards | Director of Publication Services, BioScience Writers` and `/health`
 answers `"db":"up"` (its `warn` about backups is normal). Any other title means the port
 is someone else's: pick another.
 
 Local cannot show Carrel's edits and previews (`test/` proves
 them), the backup, the media library's R2 files and Images resizing, the edge cache,
-media suggestions (they need `ANTHROPIC_API_KEY`), or the profile photo (it loads from `content.julieedwards.info`, which a
-sandbox cannot reach).
+media suggestions (they need `ANTHROPIC_API_KEY`), or the portrait (it is a library file in the MEDIA bucket, which is empty
+locally, so the page draws the address as written and the picture does not load).
 
 ## 2. Drive the changed flow
 
@@ -70,14 +70,14 @@ const { chromium } = require("playwright");
       if (!r.ok()) throw new Error(`status ${r.status()}`);
       await page.getByRole("heading", { name: "Julie Edwards", level: 1 }).waitFor();
     });
-    await step("jump to About Me from the header", async () => {
+    await step("jump to Education from the header", async () => {
       await page
         .getByRole("navigation", { name: "Site" })
-        .getByRole("link", { name: "About" })
+        .getByRole("link", { name: "Education" })
         .first()
         .click();
-      await page.getByRole("heading", { name: "About Me", level: 2 }).waitFor();
-      if (!page.url().endsWith("#about")) throw new Error(`url ${page.url()}`);
+      await page.getByRole("heading", { name: "Education", level: 2 }).waitFor();
+      if (!page.url().endsWith("#education")) throw new Error(`url ${page.url()}`);
     });
     await step("go to Accessibility from the footer", async () => {
       await page
@@ -109,9 +109,9 @@ should still show all the copy.
 Known dev-only console noise, which production does not show: `Cannot set
 properties of null (setting 'hidden')` and `Cannot read properties of null (reading
 'replaceChildren')` from the devkit toolbar (`/@devkit/toolbar.js`), an aborted
-`/@devkit/axe.js`, and, in a sandbox, `Failed to load resource:
-net::ERR_TUNNEL_CONNECTION_FAILED` for the profile photo on
-`content.julieedwards.info`. Anything else in the list is a finding.
+`/@devkit/axe.js`, and a failed load of the portrait, which is not in the local MEDIA
+bucket. Production shows one warning, `Unrecognized feature: 'web-share'`, from the shared
+Permissions-Policy. Anything else in the list is a finding.
 
 Stop the dev server you started. `npm run dev` leaves
 `react-router dev` running when its own process is killed, so find it by the port
@@ -128,11 +128,12 @@ kill $(pgrep -f "react-router dev --port 5317 --strictPort")
 node:sqlite; it takes seconds and needs no server. Run it all, or one file
 (`node --test test/source.test.ts`):
 
-| Area changed                                                 | File                  |
-| ------------------------------------------------------------ | --------------------- |
-| The copy, its seed, a section's fields (`app/lib/source.ts`) | `test/source.test.ts` |
-| Carrel's media library, `/media`, used-by and deletes        | `test/media.test.ts`  |
-| Layout, CSS, components, the header, headers and CSP, routes | this skill's drive    |
+| Area changed                                                       | File                  |
+| ------------------------------------------------------------------ | --------------------- |
+| The copy, its migrations, a section's fields (`app/lib/source.ts`) | `test/source.test.ts` |
+| How CV entries are grouped into rows (`app/lib/rows.ts`)           | `test/rows.test.ts`   |
+| Carrel's media library, `/media`, used-by and deletes              | `test/media.test.ts`  |
+| Layout, CSS, components, the header, headers and CSP, routes       | this skill's drive    |
 
 Before the pull request also run `npm run typecheck`, `npm run lint`,
 `npm run format:check` and, as the change calls for, `npm run check:console`,
