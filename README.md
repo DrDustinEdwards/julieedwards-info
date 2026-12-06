@@ -16,7 +16,7 @@ calls Anthropic with `ANTHROPIC_API_KEY`; without that key in `.dev.vars` it is 
 
 ## Edit content
 
-The copy is ten sections in D1 (the CV's, since 2026-12-06; the school board campaign copy is kept in `archived_sections`) (`app/lib/source.ts` lists them and their fields). Carrel edits them
+The copy is ten sections in D1 (the CV's, since 2026-12-06) (`app/lib/source.ts` lists them and their fields). Carrel edits them
 through the site API at `/api/carrel/v1` (`app/lib/carrel/sections.server.ts`): a save is a draft nobody sees, a
 publish puts it on the page; Carrel holds a scheduled update and publishes it at its time. A
 retried write answers what it answered the first time, and a preview link Carrel makes (`/preview/<token>`) shows a

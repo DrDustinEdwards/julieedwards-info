@@ -1,19 +1,9 @@
--- Julie's site becomes her CV (2026-12-06). Nothing is dropped.
--- contract: the profile, contact and site rows are rewritten for the CV page (Dustin, 2026-12-06); each is kept first as a revision and in archived_sections, so one UPDATE puts it back.
--- Before it overwrites the profile, contact and site rows it keeps each as a revision (Carrel's history shows them,
--- and a revision can be restored) and in archived_sections. The old priorities, about and experience rows stay in
--- `sections` untouched; the page and Carrel's list read only the sections source.ts names, so they are inert.
-CREATE TABLE archived_sections (
-  id TEXT PRIMARY KEY NOT NULL,
-  published TEXT NOT NULL,
-  archived_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  reason TEXT NOT NULL
-);
-INSERT INTO archived_sections (id, published, reason)
-  SELECT id, published, 'school board campaign page, replaced by the CV page' FROM sections
-  WHERE id IN ('profile', 'contact', 'site', 'priorities', 'about', 'experience');
-INSERT INTO section_revisions (section_id, published, draft, change_id)
-  SELECT id, published, draft, 'cv-redesign' FROM sections WHERE id IN ('profile', 'contact', 'site');
+-- Julie's site becomes her CV (2026-12-06).
+-- contract: the profile, contact and site rows are rewritten for the CV page, and the old priorities, about and
+-- experience rows are deleted with their revisions (Dustin, 2026-12-06: the campaign text is not needed any more).
+-- Undo: restore the Time Travel bookmark noted in the deploy thread.
+DELETE FROM section_revisions WHERE section_id IN ('priorities', 'about', 'experience');
+DELETE FROM sections WHERE id IN ('priorities', 'about', 'experience');
 UPDATE sections SET published = '---
 name: "Julie Edwards"
 office: "Director of Publication Services"
