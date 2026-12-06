@@ -84,7 +84,7 @@ function Intro({
   );
 }
 
-/** Neighbouring entries at the same place read as one: the place is written once, beside all their dates. */
+/** Neighboring entries at the same place read as one: the place is written once, beside all their dates. */
 function groupRows(rows: Row[]): Row[][] {
   const groups: Row[][] = [];
   for (const row of rows) {

@@ -30,7 +30,7 @@ test("every section is seeded and reads back to the same text", () => {
   }
 });
 
-test("an entry's dates, title and place read back, and neighbours at one place stay separate rows", () => {
+test("an entry's dates, title and place read back, and neighbors at one place stay separate rows", () => {
   const positions = parseSection("positions", sources.get("positions") as string);
   assert.deepEqual(positions.rows[0], {
     when: "2022 to present",
