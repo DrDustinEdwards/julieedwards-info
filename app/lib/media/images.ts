@@ -33,8 +33,8 @@ export type Photos = { about?: LibraryPhoto };
 
 /**
  * The page's attributes for one stored file. `version` puts a hash of the bytes in the address, so a size cached
- * forever is never stale; `origin` is for Carrel's preview, shown on Carrel's own origin. From 820px the box is about
- * square, so a wider picture fills it by its height and `sizes` asks for that much more width.
+ * forever is never stale; `origin` is for Carrel's preview, shown on Carrel's own origin. The box is a tall crop,
+ * 420px wide from 820px, the full width below it.
  */
 export function libraryPhoto(
   file: {
@@ -51,7 +51,6 @@ export function libraryPhoto(
   origin = "",
 ): LibraryPhoto {
   const src = `${origin}${mediaUrl(file.key)}`;
-  const wide = file.width && file.height ? Math.max(1, file.width / file.height) : 1;
   const attributes = images.attributes(
     {
       src,
@@ -66,7 +65,7 @@ export function libraryPhoto(
   );
   return {
     ...attributes,
-    sizes: `(width < 820px) 100vw, ${Math.round(47 * wide)}vw`,
+    sizes: "(width < 820px) 100vw, 420px",
     alt: file.alt,
     focus: file.focus,
   };

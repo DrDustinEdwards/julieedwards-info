@@ -14,32 +14,13 @@
 @import "capsomer/popover.css";
 @import "capsomer/theme-switch.css";
 @import "capsomer/icons.css";
-@import "capsomer/card.css";
-@import "capsomer/contact-card.css";
-@import "capsomer/reveal.css";
 @import "capsomer/layout.css";
 @import "capsomer/utilities.css";
 @import "capsomer/button.css";
-@import "capsomer/hero.css";
 @import "capsomer/empty.css";
 @import "capsomer/error-page.css";
 @import "capsomer/site-footer.css";
 
-:root {
-  /* The green band (hero, About): Bluff Dale green in light, the family's deep green in dark. */
-  --band: var(--accent-11);
-  --band-ink: var(--surface);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --band: var(--accent-5);
-    --band-ink: var(--text);
-  }
-}
-:root[data-theme="dark"] {
-  --band: var(--accent-5);
-  --band-ink: var(--text);
-}
 /* Only the margins the one-page layout spaces itself. Not capsomer/reset.css: Tailwind's preflight would also
    take the accessibility statement's heading sizes and list bullets. */
 @layer reset {
@@ -76,207 +57,125 @@ body {
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-snug);
 }
-.je-wordmark-mark {
-  color: var(--accent-text);
-  transform-origin: 50% 100%;
-  transition: transform var(--dur-base) var(--ease-out);
-}
-.je-wordmark:is(:hover, :focus-visible) .je-wordmark-mark {
-  transform: rotate(-8deg);
-}
-
-/* HERO: Capsomer's hero (hero.md), in the band's colors and the site's own sizes. Its words sit in the page
-   column (--page-max and --page-gutter, as .cap-page), over the apple mark. */
-.hero {
-  --hero-title: clamp(2.75rem, 9vw, 6rem);
+/* INTRO: the name and role beside a tall portrait, on the page's raised ground. */
+.intro {
+  padding-block: 0;
+  background: var(--raised);
+  border-bottom: var(--line-w) solid var(--line);
   overflow: hidden;
-  min-height: calc(100dvh - var(--header-h));
-  display: flex;
-  align-items: center;
-  margin-block: 0;
-  background: var(--band);
-  color: var(--band-ink);
 }
-.hero .cap-hero-text {
-  inline-size: 100%;
-  max-inline-size: var(--page-max);
-  margin-inline: auto;
-  padding-inline: max(var(--page-gutter), env(safe-area-inset-left, 0px))
-    max(var(--page-gutter), env(safe-area-inset-right, 0px));
-  font-size: var(--fs-page);
-  line-height: var(--page-leading, var(--leading-normal));
+.intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  column-gap: var(--space-8);
+  align-items: stretch;
+  min-height: min(72dvh, 600px);
 }
-.hero .cap-hero-title {
+.intro-text {
+  align-self: center;
+  padding-block: var(--space-8);
+}
+.intro h1 {
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
   font-weight: var(--weight-semibold);
-  line-height: var(--leading-none);
-  margin-bottom: var(--space-4);
-  text-transform: uppercase;
-  text-wrap: wrap;
-}
-.hero .cap-hero-lead {
-  max-inline-size: none;
-  color: inherit;
-  font-family: var(--font-ui);
-  font-weight: var(--weight-medium);
-  font-size: clamp(var(--fs-page), 2.6vw, var(--title-3));
-  line-height: inherit;
-  letter-spacing: var(--tracking-wide);
-  opacity: var(--opacity-soft);
-  margin-bottom: var(--space-7);
-  text-wrap: wrap;
-}
-/* Capsomer's button in the band's colors: ink fill, green label. */
-.hero-cta {
-  --cap-btn-bg: var(--band-ink);
-  --cap-btn-fg: var(--band);
-  --cap-btn-line: var(--band-ink);
-  --cap-btn-hover: color-mix(in srgb, var(--band-ink), var(--band) 10%);
-  --cap-btn-press: color-mix(in srgb, var(--band-ink), var(--band) 16%);
-  --ring: var(--band-ink);
-  --cap-btn-h: 44px;
-  --cap-btn-fs: 0.95rem;
-  padding-inline: var(--space-6);
-  font-family: var(--font-ui);
-  font-weight: var(--weight-semibold);
-}
-.hero-mark {
-  position: absolute;
-  right: calc(-1 * var(--space-9));
-  bottom: calc(-1 * var(--space-6));
-  width: 24rem;
-  height: auto;
-  color: #fff;
-  opacity: var(--opacity-ghost);
-  pointer-events: none;
-}
-
-section {
-  padding-block: calc(var(--space-8) + var(--space-7));
-}
-.sec-head {
-  text-align: center;
-  max-width: 46rem;
-  margin: 0 auto var(--space-8);
-}
-.sec-head h2 {
-  font-weight: var(--weight-medium);
-  font-size: clamp(var(--title-2-5), 4.5vw, var(--display-4));
+  line-height: 1.05;
   letter-spacing: var(--tracking-tight);
-  color: var(--accent-text);
+  text-wrap: nowrap;
+}
+.intro-role {
+  margin-block: var(--space-5) var(--space-6);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.intro-cta {
+  font-family: var(--font-ui);
+  font-weight: var(--weight-semibold);
+}
+.intro-photo {
+  align-self: end;
+  justify-self: end;
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin-block-start: var(--space-7);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  & :is(picture, img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
 }
 
-.why,
+/* CV SECTIONS: a small caps heading, then rows of dates, title and place on one line. */
+section {
+  padding-block: var(--space-8);
+}
+.tint,
 .contact {
   background: var(--raised);
 }
-/* The priorities are Capsomer cards in the old site's look: a roomier pad and corner, the accent icon and heading. */
-.why .cap-card {
-  --fs-card-title: 1.35rem;
-  padding: var(--space-7) var(--space-6);
-  border-radius: var(--radius-xl);
-  & .ic {
-    display: block;
-    width: 40px;
-    height: 40px;
-    margin-block-end: calc(var(--space-5) - var(--space-3));
-    color: var(--accent-text);
-  }
-  & > h3 {
-    font-weight: var(--weight-semibold);
-    color: var(--accent-text);
-  }
-}
-
-.about {
-  padding: 0;
-  background: var(--band);
-}
-.about-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-}
-.about-img {
-  position: relative;
-  min-height: 30rem;
-  background: var(--accent-soft);
-}
-.about-img img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.about-img.placeholder {
-  display: grid;
-  place-items: center;
-}
-.about-panel {
-  color: var(--band-ink);
-  padding: calc(var(--space-8) + var(--space-7)) clamp(var(--space-7-5), 5vw, 4.5rem);
-}
-.about-panel h2 {
-  margin-bottom: var(--space-5);
-}
-.about-panel p {
-  opacity: var(--opacity-soft);
-  margin-bottom: var(--space-5);
+.cv h2,
+.contact h2 {
+  margin-block-end: var(--space-5);
   font-size: var(--title-6);
-  line-height: var(--leading-loose);
-}
-/* A section heading in capitals over a short rule (About, Experience). */
-:is(.about-panel h2, .exp-item h3) {
   font-weight: var(--weight-semibold);
-  font-size: var(--fs-h2);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-}
-:is(.about-panel h2, .exp-item h3) .rule {
-  display: block;
-  width: 2.5rem;
-  height: 3px;
-  background: currentColor;
-  margin-top: var(--space-3);
-}
-
-.exp-list {
-  max-width: 48rem;
-  margin-inline: auto;
-}
-.exp-item {
-  padding-block: var(--space-7);
-  border-bottom: var(--line-w) solid var(--line);
-}
-.exp-item:last-child {
-  border-bottom: none;
-}
-.exp-item h3 {
   color: var(--accent-text);
-  margin-bottom: var(--space-5);
 }
-.exp-item p {
+.cv-list,
+.cv-pubs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cv-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1.2fr) minmax(0, 1.3fr);
+  column-gap: var(--space-5);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-block-start: var(--line-w) solid var(--line);
+}
+.cv-row:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+.cv-when,
+.cv-title {
+  display: grid;
+}
+.cv-when span {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: var(--weight-semibold);
+  color: var(--accent-text);
+}
+.cv-title b {
+  font-family: var(--font-ui);
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+}
+.cv-place {
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--muted);
-  line-height: var(--leading-airy);
 }
-
-/* CONTACT: Capsomer's plain contact cards in the old site's look, by their tokens: small uppercase green headings, quiet
-   gray links in the header's face at 0.9rem, green under the pointer. */
+.cv-pubs li {
+  padding-block: var(--space-3);
+  border-block-start: var(--line-w) solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.cv-pubs li:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
 .contact {
-  --cap-contact-card-title-face: var(--font-ui);
-  --cap-contact-card-title-size: var(--title-6);
-  --cap-contact-card-title-weight: var(--weight-semibold);
-  --cap-contact-card-title-color: var(--accent-text);
-  --cap-contact-card-title-tracking: var(--tracking-caps);
-  --cap-contact-card-title-case: uppercase;
-  --cap-contact-way-color: var(--muted);
-  --cap-contact-way-face: var(--font-ui);
-  --cap-contact-way-size: 0.9rem;
-  --cap-contact-address-face: var(--font-ui);
-  --cap-contact-address-size: 0.9rem;
-  & :is(.cap-contact-way, a.cap-contact-address):hover {
-    color: var(--accent-text);
-    text-decoration: none;
-  }
+  text-align: center;
 }
 
 .accessibility-page {
@@ -308,32 +207,28 @@ section {
   gap: var(--space-1);
 }
 
-/* MOTION: the hero rises on load; each section rises as it scrolls into view in Capsomer's reveal. Capsomer's
-   base.css stills every transition under reduced motion; these only start where motion is allowed. */
-@media (prefers-reduced-motion: no-preference) {
-  :is(.hero .cap-hero-title, .hero .cap-hero-lead, .hero-cta) {
-    animation: rise var(--dur-wait) var(--ease-out) backwards;
-  }
-  .hero .cap-hero-lead {
-    animation-delay: 0.14s;
-  }
-  .hero-cta {
-    animation-delay: 0.28s;
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-}
-
 @media (width < 820px) {
-  .about-grid {
+  .intro-grid {
     grid-template-columns: 1fr;
+    min-height: 0;
   }
-  .about-img {
-    min-height: 18rem;
+  .intro-photo {
+    order: -1;
+    max-inline-size: none;
+    inline-size: calc(100% + 2 * var(--page-gutter));
+    margin: 0 calc(-1 * var(--page-gutter));
+    aspect-ratio: 1;
+    border-radius: 0;
+  }
+  .intro-text {
+    padding-block: var(--space-6) var(--space-7);
+  }
+  .intro h1 {
+    font-size: clamp(1.6rem, 8vw, 2.2rem);
+  }
+  .cv-row {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-1);
   }
   .footer-inner {
     flex-direction: column-reverse;

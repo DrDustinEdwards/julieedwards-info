@@ -53,8 +53,8 @@ export const meta: Route.MetaFunction = ({ loaderData: data, error, location }) 
     // The profile's search fields, where set; the share card keeps the name and office.
     ...pageHead(profile, {
       path: "/",
-      title: profile.searchTitle || `${profile.name} | ${profile.office}`,
-      socialTitle: `${profile.name} | ${profile.office}`,
+      title: profile.searchTitle || `${profile.name} | ${profile.office}, ${profile.employer}`,
+      socialTitle: `${profile.name} | ${profile.office}, ${profile.employer}`,
       description: profile.description,
       image: data.shareImage,
       canonical: profile.canonical || undefined,

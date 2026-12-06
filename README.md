@@ -1,6 +1,6 @@
 # julieedwards.info
 
-Site for Julie Edwards, trustee on the Bluff Dale ISD School Board.
+Site for Julie Edwards, a science editor: her CV on one page.
 React Router 8 on a Cloudflare Worker, with the page's copy in D1 (Drizzle) and a nightly D1 dump into R2.
 
 ## Run locally
@@ -16,7 +16,7 @@ calls Anthropic with `ANTHROPIC_API_KEY`; without that key in `.dev.vars` it is 
 
 ## Edit content
 
-The copy is six sections in D1 (`app/lib/source.ts` lists them and their fields). Carrel edits them
+The copy is ten sections in D1 (the CV's, since 2026-12-06; the school board campaign copy is kept in `archived_sections`) (`app/lib/source.ts` lists them and their fields). Carrel edits them
 through the site API at `/api/carrel/v1` (`app/lib/carrel/sections.server.ts`): a save is a draft nobody sees, a
 publish puts it on the page; Carrel holds a scheduled update and publishes it at its time. A
 retried write answers what it answered the first time, and a preview link Carrel makes (`/preview/<token>`) shows a
@@ -28,7 +28,7 @@ A section is never added, taken down, renamed, trashed or deleted.
 Pictures come from the media library Carrel's media page manages (`app/lib/carrel/media-adapter.server.ts`):
 the files in the `MEDIA` bucket under `uploads/`, their alt text, tags, credit and history in D1
 (`drizzle/0002_media.sql`). A section uses a file by naming its address, `/media/uploads/...`, as the
-profile's `images.about` names the About photo; the page then draws it at responsive sizes with its own alt
+profile's `images.about` names the intro photo; the page then draws it at responsive sizes with its own alt
 text and focal point (`app/lib/media/images.ts`). Any other address is drawn as written. "Used by" and every
 delete read the sections' published text and waiting drafts, so a file a section names cannot be deleted.
 

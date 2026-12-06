@@ -10,13 +10,12 @@ export function structuredData(profile: Content["profile"]) {
     url: SITE_URL,
     // new URL, not Prelum absoluteUrl, which would leave a space or an accent unencoded.
     image: profile.images.about ? new URL(profile.images.about, SITE_URL).href : undefined,
-    worksFor: {
-      "@type": "EducationalOrganization",
-      name: profile.district.name,
-      url: profile.district.url,
-    },
+    worksFor: { "@type": "Organization", name: profile.employer },
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "Baylor College of Medicine" },
+      { "@type": "CollegeOrUniversity", name: "Arizona State University" },
+    ],
     homeLocation: { "@type": "Place", name: "Bluff Dale, Texas" },
-    sameAs: [profile.facebook],
     spouse: {
       "@type": "Person",
       name: "Dustin Edwards",

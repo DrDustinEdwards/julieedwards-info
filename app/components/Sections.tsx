@@ -1,179 +1,159 @@
-// The home page's sections, in order. Every word comes from D1 (app/lib/source.ts).
-import { Icon, iconFileCheck, iconGraduation, iconIdea, markFacebook } from "capsomer/react/icons";
-import { ContactCard, ContactGrid } from "capsomer/react/contact-card";
-import { Hero as CapHero } from "capsomer/react/hero";
-import { ButtonLink } from "capsomer/react/link";
+// The page, in order. Every word comes from D1 (app/lib/source.ts).
 import { Picture } from "capsomer/react/picture";
+import { ButtonLink } from "capsomer/react/link";
 import { pictureProps } from "@dustinedwards/site-runtime/image";
 import { type LibraryPhoto, type Photos } from "~/lib/media/images";
-import type { Content } from "~/lib/source";
-import { AppleMark } from "./AppleMark";
+import type { Content, Row } from "~/lib/source";
 import { Arrow } from "./Chrome";
 
-/** The whole home page, as the route and Carrel's preview both draw it. */
+/** The whole page, as the route and Carrel's preview both draw it. */
 export function HomeSections({ content, photos }: { content: Content; photos: Photos }) {
-  const { profile, priorities, about, experience, contact } = content;
+  const {
+    profile,
+    education,
+    positions,
+    teaching,
+    training,
+    publications,
+    awards,
+    service,
+    contact,
+  } = content;
   return (
     <>
-      <Hero profile={profile} cta={contact.heading} />
-      <Priorities section={priorities} />
-      <About
-        section={about}
+      <Intro
+        profile={profile}
         photo={profile.images.about}
         library={photos.about}
-        name={profile.name}
+        cta={contact.heading}
       />
-      <Experience section={experience} />
-      <Contact section={contact} profile={profile} />
+      <RowsSection id="education" section={education} />
+      <RowsSection id="positions" section={positions} tint />
+      <RowsSection id="teaching" section={teaching} />
+      <RowsSection id="training" section={training} tint />
+      <Publications section={publications} />
+      <RowsSection id="awards" section={awards} tint />
+      <RowsSection id="service" section={service} />
+      <Contact section={contact} email={profile.email} />
     </>
   );
 }
 
-function Hero({ profile, cta }: { profile: Content["profile"]; cta: string }) {
-  return (
-    <CapHero
-      id="top"
-      className="hero"
-      title={profile.name}
-      lead={profile.office}
-      actions={
-        <ButtonLink className="hero-cta" size="lg" href="#contact">
-          {cta}
-          <Arrow />
-        </ButtonLink>
-      }
-      backdrop={<AppleMark className="hero-mark" />}
-    />
-  );
-}
-
-// The priorities' pictures, in order: education, integrity, student success.
-const icons = [iconGraduation, iconFileCheck, iconIdea];
-
-function Priorities({ section }: { section: Content["priorities"] }) {
-  return (
-    <section className="why" id="why">
-      <div className="cap-page">
-        <div className="sec-head cap-reveal">
-          <h2>{section.heading}</h2>
-        </div>
-        <div className="cap-grid" data-gap="6">
-          {section.items.map((p, i) => (
-            <article className="cap-card cap-reveal" key={p.title}>
-              <div>
-                <Icon d={icons[i % icons.length]} className="ic" />
-              </div>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Below the hero, so it loads lazily. */
 function LibraryPicture({ photo }: { photo: LibraryPhoto }) {
   const picture = pictureProps(photo, { alt: photo.alt, focus: photo.focus });
   return <Picture picture={picture} />;
 }
 
-function About({
-  section,
+function Intro({
+  profile,
   photo,
   library,
-  name,
+  cta,
 }: {
-  section: Content["about"];
+  profile: Content["profile"];
   photo: string;
   library?: LibraryPhoto;
-  name: string;
+  cta: string;
 }) {
   return (
-    <section className="about" id="about">
-      <div className="about-grid">
-        <div className={`about-img cap-reveal${photo ? "" : " placeholder"}`}>
-          {library ? (
-            <LibraryPicture photo={library} />
-          ) : photo ? (
-            <img src={photo} alt={name} loading="lazy" decoding="async" />
-          ) : (
-            <span className="ph">Photo</span>
-          )}
+    <section className="intro" id="top">
+      <div className="cap-page intro-grid">
+        <div className="intro-text">
+          <h1>{profile.name}</h1>
+          <p className="intro-role">
+            {profile.office}, {profile.employer}
+            <br />
+            {profile.credential}
+          </p>
+          <ButtonLink className="intro-cta" size="lg" variant="primary" href="#contact">
+            {cta}
+            <Arrow />
+          </ButtonLink>
         </div>
-        <div className="about-panel cap-reveal">
-          <h2>
-            {section.heading}
-            <span className="rule" />
-          </h2>
-          {section.paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
+        {(library || photo) && (
+          <div className="intro-photo">
+            {library ? (
+              <LibraryPicture photo={library} />
+            ) : (
+              <img src={photo} alt={profile.name} decoding="async" />
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-function Experience({ section }: { section: Content["experience"] }) {
-  return (
-    <section id="experience">
-      <div className="cap-page">
-        <div className="sec-head cap-reveal">
-          <h2>{section.heading}</h2>
-        </div>
-        <div className="exp-list">
-          {section.items.map((e) => (
-            <div className="exp-item cap-reveal" key={e.title}>
-              <h3>
-                {e.title}
-                <span className="rule" />
-              </h3>
-              <p>{e.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+/** Neighbouring entries at the same place read as one: the place is written once, beside all their dates. */
+function groupRows(rows: Row[]): Row[][] {
+  const groups: Row[][] = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (last && last[0].place === row.place) last.push(row);
+    else groups.push([row]);
+  }
+  return groups;
 }
 
-function Contact({
+function RowsSection({
+  id,
   section,
-  profile,
+  tint = false,
 }: {
-  section: Content["contact"];
-  profile: Content["profile"];
+  id: string;
+  section: { heading: string; rows: Row[] };
+  tint?: boolean;
 }) {
-  const { address } = profile;
-  const arrow = <Arrow />;
+  return (
+    <section className={tint ? "cv tint" : "cv"} id={id}>
+      <div className="cap-page">
+        <h2>{section.heading}</h2>
+        <ul className="cv-list">
+          {groupRows(section.rows).map((group) => (
+            <li className="cv-row" key={group.map((r) => r.when + r.title).join("|")}>
+              <div className="cv-when">
+                {group.map((r) => (
+                  <span key={r.when + r.title}>{r.when}</span>
+                ))}
+              </div>
+              <div className="cv-title">
+                {group.map((r) => (
+                  <b key={r.when + r.title}>{r.title}</b>
+                ))}
+              </div>
+              <p className="cv-place">{group[0].place}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Publications({ section }: { section: Content["publications"] }) {
+  return (
+    <section className="cv" id="publications">
+      <div className="cap-page">
+        <h2>{section.heading}</h2>
+        <ol className="cv-pubs">
+          {section.paragraphs.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Contact({ section, email }: { section: Content["contact"]; email: string }) {
   return (
     <section className="contact" id="contact">
       <div className="cap-page">
-        <ContactGrid plain>
-          <ContactCard
-            title={section.heading}
-            headingLevel="h2"
-            wayColumns={1}
-            ways={[
-              { label: profile.email, href: `mailto:${profile.email}`, iconEnd: arrow },
-              {
-                label: "Facebook",
-                href: profile.facebook,
-                icon: <Icon {...markFacebook} />,
-                iconEnd: arrow,
-              },
-            ]}
-            address={[address.name, address.line1, address.line2]}
-            mapHref={address.mapsUrl}
-          />
-          <ContactCard
-            title={section.boardHeading}
-            headingLevel="h2"
-            ways={section.boardLinks.map((l) => ({ ...l, iconEnd: arrow }))}
-          />
-        </ContactGrid>
+        <h2>{section.heading}</h2>
+        <ButtonLink className="intro-cta" size="lg" href={`mailto:${email}`}>
+          {email}
+          <Arrow />
+        </ButtonLink>
       </div>
     </section>
   );
