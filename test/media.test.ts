@@ -231,7 +231,10 @@ test("a file the profile names is drawn at its sizes, counted as used, and refus
   );
   const { content, photos } = await loadContent(env);
   assert.equal(photos.about?.alt, content.profile.name);
-  assert.match(photos.about?.srcset ?? "", /\?v=[0-9a-f]{12}&w=640 640w, .*&w=2560 2560w$/);
+  assert.match(
+    photos.about?.srcset ?? "",
+    /\?v=[0-9a-f]{12}&w=420&r=4x5 420w, .*&w=840&r=4x5 840w, .*&w=2560&r=4x5 2560w$/,
+  );
   assert.match(
     (await libraryPhotos(env, content, "https://julieedwards.info")).about?.src ?? "",
     /^https:\/\/julieedwards\.info\/media\/uploads\//,
