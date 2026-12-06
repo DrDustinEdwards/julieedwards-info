@@ -17,7 +17,7 @@ export function libraryKeyOf(address: string): string | null {
   return match ? match[1] : null;
 }
 
-/** `about` is the photo beside About Me, half the screen from 820px (app.css) and all of it below. */
+/** `about` is the portrait beside her name, 26rem wide at most from 820px (app.css) and the full width below it. */
 export const images = defineImages({
   uses: {
     about: { layout: "full-width" },

@@ -42,8 +42,8 @@ export default function Privacy() {
             The search part of the address is not kept.
           </li>
           <li>
-            If you email {data.content.profile.email}, your message goes to that mailbox through
-            your own email provider. The site does not store it.
+            If you email {data.content.profile.email}, Cloudflare Email Routing forwards your
+            message to Julie's own mailbox. The site does not store it.
           </li>
         </ul>
         <p>Last reviewed {PRIVACY_REVIEWED}.</p>

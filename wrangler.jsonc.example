@@ -27,7 +27,7 @@
 		"default": { "type": "worker", "cache": { "enabled": false } },
 		"Renderer": { "type": "worker", "cache": { "enabled": true } }
 	},
-	// The site's copy (app/lib/source.ts), seeded by drizzle/0001_seed.sql.
+	// The site's copy (app/lib/source.ts), seeded by drizzle/0001_seed.sql and rewritten as the CV by drizzle/0011_cv_sections.sql.
 	"d1_databases": [
 		{ "binding": "DB", "database_name": "julieedwards", "database_id": "<D1_DATABASE_ID>", "migrations_dir": "drizzle" }
 	],

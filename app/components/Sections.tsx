@@ -3,6 +3,7 @@ import { Picture } from "capsomer/react/picture";
 import { ButtonLink } from "capsomer/react/link";
 import { pictureProps } from "@dustinedwards/site-runtime/image";
 import { type LibraryPhoto, type Photos } from "~/lib/media/images";
+import { groupRows } from "~/lib/rows";
 import type { Content, Row } from "~/lib/source";
 import { Arrow } from "./Chrome";
 
@@ -84,17 +85,6 @@ function Intro({
   );
 }
 
-/** Neighboring entries at the same place read as one: the place is written once, beside all their dates. */
-function groupRows(rows: Row[]): Row[][] {
-  const groups: Row[][] = [];
-  for (const row of rows) {
-    const last = groups.at(-1);
-    if (last && last[0].place === row.place) last.push(row);
-    else groups.push([row]);
-  }
-  return groups;
-}
-
 function RowsSection({
   id,
   section,
@@ -111,14 +101,11 @@ function RowsSection({
         <ul className="cv-list">
           {groupRows(section.rows).map((group) => (
             <li className="cv-row" key={group.map((r) => r.when + r.title).join("|")}>
-              <div className="cv-when">
+              <div className="cv-entries">
                 {group.map((r) => (
-                  <span key={r.when + r.title}>{r.when}</span>
-                ))}
-              </div>
-              <div className="cv-title">
-                {group.map((r) => (
-                  <b key={r.when + r.title}>{r.title}</b>
+                  <div className="cv-entry" key={r.when + r.title}>
+                    <span className="cv-when">{r.when}</span> <b className="cv-title">{r.title}</b>
+                  </div>
                 ))}
               </div>
               <p className="cv-place">{group[0].place}</p>

@@ -7,14 +7,12 @@ import { SECURITY_HEADERS } from "./header-set";
 // The page's one inline script, trusted by hash.
 const themeHash = await scriptHash(THEME_SCRIPT);
 
-/** Images also come from the profile photo's old hosts; style attributes are Capsomer Picture's placeholder. */
+/** The page's pictures are its own (/media) and Capsomer Picture's data: placeholders, which also set style attributes. */
 export const { withSecurityHeaders } = pageSecurity({
   set: SECURITY_HEADERS,
   policy: ({ nonce }) => ({
     nonce,
-    sources: {
-      img: ["data:", "https://content.julieedwards.info", "https://blog.julieedwards.info"],
-    },
+    sources: { img: ["data:"] },
     scriptHashes: [themeHash],
     styleAttributesInline: true,
     cloudflareWebAnalytics: true,
