@@ -59,6 +59,9 @@ const site = defineSite<Env>({
     siteApiStep(async (env, kit) => carrelApi(env, kit.url.origin, await kit.stylesheets())),
   ],
   preloads: FONT_PRELOADS,
+  // Every HTML page leaves with no-transform, so the edge edits none and each keeps its ETag; the page writes the
+  // Web Analytics beacon and the Search for Agents lines itself (app/root.tsx).
+  untransformedPages: true,
   // A Markdown copy of every public page at its path plus .md, which llms.txt promises.
   wrap: (handler) =>
     markdownCopies(handler, {
