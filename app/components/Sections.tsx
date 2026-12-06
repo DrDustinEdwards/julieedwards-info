@@ -41,7 +41,8 @@ export function HomeSections({ content, photos }: { content: Content; photos: Ph
 }
 
 function LibraryPicture({ photo }: { photo: LibraryPhoto }) {
-  const picture = pictureProps(photo, { alt: photo.alt, focus: photo.focus });
+  // The page's one picture, above the fold and its largest paint: fetched early, never lazy.
+  const picture = pictureProps(photo, { alt: photo.alt, focus: photo.focus, priority: true });
   return <Picture picture={picture} />;
 }
 
