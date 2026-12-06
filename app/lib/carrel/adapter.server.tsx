@@ -44,6 +44,7 @@ export function createCarrelAdapter(
     // The home page with this source in place of its section's published one.
     preview: {
       async render({ id, source }) {
+        if (id && !isSectionId(id)) throw new RefusedError("This page has no such section.");
         const target =
           id && isSectionId(id)
             ? id

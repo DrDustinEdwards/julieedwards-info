@@ -20,7 +20,7 @@
 	// The page's edge cache (workers/app.ts). The default export is the GATEWAY, cache disabled, so it runs on every
 	// request (the CSP report receiver, /media and Carrel's API). It calls the Renderer through ctx.exports with the path
 	// as the cache key, and the Renderer's responses are stored. Only a response a route marks shared
-	// (app/lib/edge-cache.server.ts) is kept; the rest are sent no-store. Carrel's writes purge the tag. No
+	// (site-runtime ./edge-cache, publicPageHeaders) is kept; the rest are sent no-store. Carrel's writes purge the tag. No
 	// `cross_version_cache`, so the Worker version stays in the key and every deploy starts cold.
 	"cache": { "enabled": true },
 	"exports": {
@@ -51,7 +51,7 @@
 	// exported from workers/app.ts, one SQLite-backed instance per key.
 	"durable_objects": { "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }] },
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
-	// Every minute: the sections Carrel scheduled go live. 03:37 UTC nightly: the D1 dump, the media files backup and the
-	// 404 prune (workers/app.ts scheduled).
+	// Every minute: site-api's maintenance (failed publish hooks run again). 03:37 UTC nightly: the D1 dump, the media
+	// files backup and the 404 prune (app/lib/cron.server.ts).
 	"triggers": { "crons": ["* * * * *", "37 3 * * *"] }
 }

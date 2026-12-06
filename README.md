@@ -11,14 +11,14 @@ React Router 8 on a Cloudflare Worker, with the page's copy in D1 (Drizzle) and 
     npm run db:migrate   # creates the local D1 and seeds the copy
     npm run dev          # http://localhost:5173
 
-Local dev runs without a Cloudflare sign-in (`remoteBindings: false` in `vite.config.ts`), so the one remote
-binding, Workers AI, is absent there: a media suggestion is refused locally and works when deployed.
+Local dev runs without a Cloudflare sign-in (`remoteBindings: false` in `vite.config.ts`). A media suggestion
+calls Anthropic with `ANTHROPIC_API_KEY`; without that key in `.dev.vars` it is refused.
 
 ## Edit content
 
 The copy is six sections in D1 (`app/lib/source.ts` lists them and their fields). Carrel edits them
 through the site API at `/api/carrel/v1` (`app/lib/carrel/sections.server.ts`): a save is a draft nobody sees, a
-publish puts it on the page, and a draft given a time goes on the page at that time from the per-minute cron. A
+publish puts it on the page; Carrel holds a scheduled update and publishes it at its time. A
 retried write answers what it answered the first time, and a preview link Carrel makes (`/preview/<token>`) shows a
 section's current draft to anyone holding it until it expires (site-api's store, `drizzle/0006_site_api_store.sql`).
 A section is never added, taken down, renamed, trashed or deleted.
@@ -39,7 +39,7 @@ delete read the sections' published text and waiting drafts, so a file a section
   site-runtime security headers, and `www` answers with a 301 to the apex. The build writes the same set into
   the static files' `public/_headers` (`site-runtime-headers`, the `headers` script), since those never reach the Worker. 404s are
   counted per path and referring host (site-runtime `./not-found`). Every minute a cron runs site-api's maintenance
-  (failed hooks run again; Carrel holds a scheduled section and publishes it at its time); the nightly cron runs the d1-dump backup, the media files backup and the 404 prune. Both go through site-runtime
+  (failed hooks run again); the nightly cron runs the d1-dump backup, the media files backup and the 404 prune. Both go through site-runtime
   `runJobs`; `/health` reports the backups' age, the MEDIA bucket and the jobs. `.github/workflows/restore-drill.yml` restores the newest dump weekly.
 - The page ships no React to the browser: `/site.js` (`app/site.ts`, bundled by
   `vite.config.ts`) runs Capsomer's site header and theme button and the scroll reveal, and the pre-paint theme script is trusted by hash.
