@@ -108,21 +108,21 @@ BioScience Writers
 
 Tarleton State University
 
-## 2020 | SEA-GENES Training
-
-HHMI
-
-## 2018 | Genome Annotation Workshop
-
-HHMI and Winthrop University, Rock Hill, South Carolina
-
 ## 2008 | BD FACSAria Operator Course
 
 BD, San Jose, California
 
-## 2004 to 2006 | Science Education Leadership Fellows Program (SELF)
+## 2020 | SEA-GENES Training
 
-HHMI and Baylor College of Medicine, Houston, Texas
+HHMI
+
+## 2018 | Genome Annotation Workshop, with Winthrop University, Rock Hill, South Carolina
+
+HHMI
+
+## 2004 to 2006 | Science Education Leadership Fellows Program (SELF), with Baylor College of Medicine, Houston, Texas
+
+HHMI
 ');
 INSERT INTO sections (id, published) VALUES ('publications', '---
 heading: "Publications"
