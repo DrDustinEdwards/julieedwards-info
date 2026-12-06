@@ -26,7 +26,7 @@ scheduled update and publishes it at its time. A retried write answers what it a
 preview link Carrel makes (`/preview/<token>`) shows a section's current draft to anyone holding it until it expires
 (site-api's store, `drizzle/0006_site_api_store.sql`). A section is never added, taken down, renamed, trashed or
 deleted. `drizzle/0001_seed.sql` is the copy the site started with, and `drizzle/0011_cv_sections.sql` turned it into
-the CV; the earlier school board copy is kept in the `archived_sections` table and in Carrel's history. A new image
+the CV and `drizzle/0012_cv_cleanup.sql` removed the old school board rows; Carrel's history keeps the earlier profile, contact and site text. A new image
 host also goes in the policy's `img` sources in `workers/security-headers.ts`; today the page draws only its own
 library pictures.
 
