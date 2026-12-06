@@ -3,36 +3,41 @@
 // A section's source is a front matter block of JSON values, then a body:
 //
 //   ---
-//   heading: "Priorities"
+//   heading: "Positions"
 //   ---
-//   ## Education
+//   ## 2022 to present | Director of Publication Services
 //
-//   Support continued academic excellence.
+//   BioScience Writers, Houston, Texas
 //
-// The body is plain paragraphs separated by blank lines ("paragraphs"), or "## Title" items each
-// followed by their text ("items"), or nothing. The page renders every value as text, never as HTML.
+// The body is plain paragraphs separated by blank lines ("paragraphs"), or "## dates | title" entries each
+// followed by their place ("rows"), or nothing. The page renders every value as text, never as HTML.
 
 import { normalizeNewlines } from "@drdustinedwards/site-helpers/text";
 
 type Link = { label: string; href: string };
-type Item = { title: string; body: string };
+
+export type Row = { when: string; title: string; place: string };
+type Heading = { heading: string };
 
 export type Content = {
   profile: {
     name: string;
     office: string;
+    employer: string;
+    credential: string;
     description: string;
     summary: string;
     email: string;
-    facebook: string;
-    address: { name: string; line1: string; line2: string; mapsUrl: string };
-    district: { name: string; url: string };
     images: { about: string };
   } & Search;
-  priorities: { heading: string; items: Item[] };
-  about: { heading: string; paragraphs: string[] };
-  experience: { heading: string; items: Item[] };
-  contact: { heading: string; boardHeading: string; boardLinks: Link[] };
+  education: Heading & { rows: Row[] };
+  positions: Heading & { rows: Row[] };
+  teaching: Heading & { rows: Row[] };
+  training: Heading & { rows: Row[] };
+  publications: Heading & { paragraphs: string[] };
+  awards: Heading & { rows: Row[] };
+  service: Heading & { rows: Row[] };
+  contact: Heading;
   site: {
     nav: Link[];
     resourceLinks: Link[];
@@ -68,50 +73,73 @@ type Section = {
   anchor: string;
   fields: Record<string, Shape>;
   optional?: Record<string, "string" | "flag">;
-  body: "none" | "paragraphs" | "items";
+  body: "none" | "paragraphs" | "rows";
 };
 
 /** Every section, in page order. Carrel edits these and creates no others. */
 export const SECTIONS: Record<SectionId, Section> = {
   profile: {
-    title: "Profile and contact details",
+    title: "Name, role and contact details",
     anchor: "/#top",
     fields: {
       name: "string",
       office: "string",
+      employer: "string",
+      credential: "string",
       description: "string",
       summary: "string",
       email: "string",
-      facebook: "string",
-      address: ["name", "line1", "line2", "mapsUrl"],
-      district: ["name", "url"],
       images: ["about"],
     },
     optional: SEARCH,
     body: "none",
   },
-  priorities: {
-    title: "Priorities",
-    anchor: "/#why",
+  education: {
+    title: "Education",
+    anchor: "/#education",
     fields: { heading: "string" },
-    body: "items",
+    body: "rows",
   },
-  about: {
-    title: "About Me",
-    anchor: "/#about",
+  positions: {
+    title: "Positions",
+    anchor: "/#positions",
+    fields: { heading: "string" },
+    body: "rows",
+  },
+  teaching: {
+    title: "Courses taught",
+    anchor: "/#teaching",
+    fields: { heading: "string" },
+    body: "rows",
+  },
+  training: {
+    title: "Professional development",
+    anchor: "/#training",
+    fields: { heading: "string" },
+    body: "rows",
+  },
+  publications: {
+    title: "Publications",
+    anchor: "/#publications",
     fields: { heading: "string" },
     body: "paragraphs",
   },
-  experience: {
-    title: "What I bring to the board",
-    anchor: "/#experience",
+  awards: {
+    title: "Awards and fellowships",
+    anchor: "/#awards",
     fields: { heading: "string" },
-    body: "items",
+    body: "rows",
+  },
+  service: {
+    title: "Service",
+    anchor: "/#service",
+    fields: { heading: "string" },
+    body: "rows",
   },
   contact: {
-    title: "Contact and School Board links",
+    title: "Contact",
     anchor: "/#contact",
-    fields: { heading: "string", boardHeading: "string", boardLinks: "links" },
+    fields: { heading: "string" },
     body: "none",
   },
   site: {
@@ -136,7 +164,7 @@ export function isSectionId(id: string): id is SectionId {
 export class SourceError extends Error {}
 
 // URL fields must parse (else every render throws) and not be a script or data link.
-const URL_FIELDS = new Set(["facebook", "mapsUrl", "url", "about", "image", "canonical"]);
+const URL_FIELDS = new Set(["about", "image", "canonical"]);
 function urlProblem(key: string, value: unknown): void {
   try {
     if (/^(https?|mailto):$/.test(new URL(value as string, "https://example.com").protocol)) return;
@@ -183,21 +211,25 @@ const paragraphsOf = (body: string) =>
     .map((p) => p.trim())
     .filter(Boolean);
 
-function itemsOf(body: string): Item[] {
-  const items: Item[] = [];
+/** Each row is "## when | title", then one paragraph: the place. */
+function rowsOf(body: string): Row[] {
+  const rows: Row[] = [];
   for (const block of body.split(/^## /m).slice(1)) {
     const newline = block.indexOf("\n");
-    const title = (newline === -1 ? block : block.slice(0, newline)).trim();
+    const head = (newline === -1 ? block : block.slice(0, newline)).trim();
     const text = paragraphsOf(newline === -1 ? "" : block.slice(newline + 1));
-    if (!title || text.length !== 1)
+    const bar = head.indexOf(" | ");
+    const when = bar === -1 ? "" : head.slice(0, bar).trim();
+    const title = bar === -1 ? "" : head.slice(bar + 3).trim();
+    if (!when || !title || text.length !== 1)
       throw new SourceError(
-        `Each "## Title" needs one paragraph of text after it (see "${title || "untitled"}").`,
+        `Each entry is "## dates | title" followed by one paragraph for the place (see "${head || "untitled"}").`,
       );
-    items.push({ title, body: text[0] });
+    rows.push({ when, title, place: text[0] });
   }
   if (body.split(/^## /m)[0].trim())
-    throw new SourceError('Text before the first "## Title" has nowhere to go.');
-  return items;
+    throw new SourceError('Text before the first "## dates | title" has nowhere to go.');
+  return rows;
 }
 
 /** Reads one section's source. Throws SourceError, in words for the writer, when it does not fit. */
@@ -235,7 +267,7 @@ export function parseSection<K extends SectionId>(id: K, source: string): Conten
   }
   const body = normalized.slice(close + 4).replace(/^\n/, "");
   if (section.body === "paragraphs") out.paragraphs = paragraphsOf(body);
-  else if (section.body === "items") out.items = itemsOf(body);
+  else if (section.body === "rows") out.rows = rowsOf(body);
   else if (body.trim())
     throw new SourceError("This section has no body; everything goes in the front matter.");
   return out as Content[K];
@@ -251,7 +283,9 @@ export function renderSection<K extends SectionId>(id: K, value: Content[K]): st
   ].map((k) => `${k}: ${JSON.stringify(record[k])}`);
   let body = "";
   if (section.body === "paragraphs") body = (record.paragraphs as string[]).join("\n\n");
-  if (section.body === "items")
-    body = (record.items as Item[]).map((i) => `## ${i.title}\n\n${i.body}`).join("\n\n");
+  if (section.body === "rows")
+    body = (record.rows as Row[])
+      .map((r) => `## ${r.when} | ${r.title}\n\n${r.place}`)
+      .join("\n\n");
   return `---\n${lines.join("\n")}\n---\n${body ? `${body}\n` : ""}`;
 }

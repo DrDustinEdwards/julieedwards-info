@@ -226,7 +226,7 @@ test("a file the profile names is drawn at its sizes, counted as used, and refus
   // Nothing on the page changes until a section names the file.
   assert.deepEqual((await loadContent(env)).photos, {});
   publishProfile(
-    "https://content.julieedwards.info/julie-edwards-bluff-dale-profile.jpg",
+    "/media/uploads/2026/11/julie-edwards-bluff-dale-profile-a78445bc.jpg",
     uploaded.url,
   );
   const { content, photos } = await loadContent(env);

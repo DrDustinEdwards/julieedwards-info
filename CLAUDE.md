@@ -1,6 +1,6 @@
 # CLAUDE.md - julieedwards.info
 
-Site for Julie Edwards, trustee on the Bluff Dale ISD School Board: one page on a Worker, its copy in D1, edited through Carrel.
+Site for Julie Edwards, a science editor: her CV as one page on a Worker, its copy in D1, edited through Carrel.
 
 ## Rules for this repo
 

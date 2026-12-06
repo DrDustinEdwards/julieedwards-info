@@ -6,7 +6,6 @@ import { copyright } from "capsomer/behavior/family-footer";
 import { useState, type ReactNode } from "react";
 import type { Content } from "~/lib/source";
 import { THEME_KEY } from "~/lib/theme";
-import { AppleMark } from "./AppleMark";
 
 /** Capsomer's trailing arrow: the julieedwards site setting hides it until the pointer or focus arrives. */
 export const Arrow = () => <Icon d={iconChevronRight} className="cap-arrow" />;
@@ -43,7 +42,6 @@ function Header({ name, nav, base }: { name: string; nav: Content["site"]["nav"]
         href: `${base}#top`,
         label: name,
         className: "je-wordmark",
-        mark: <AppleMark className="je-wordmark-mark" />,
       }}
       links="right"
       translucent

@@ -37,7 +37,7 @@ export const pageHead = (profile: Content["profile"], page: Page) =>
       url: "/opengraph-image.png",
       width: 1200,
       height: 630,
-      alt: `${profile.name}, ${profile.office}`,
+      alt: `${profile.name}, ${profile.office}, ${profile.employer}`,
     },
     locale: "en_US",
   })({ fullTitle: true, breadcrumbs: false, ...page });
