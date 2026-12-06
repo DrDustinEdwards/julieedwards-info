@@ -15,8 +15,15 @@ import { jsonLd } from "@drdustinedwards/site-helpers/schema";
 import type { Route } from "./+types/root";
 import { SiteChrome } from "./components/Chrome";
 import { getEnv } from "@dustinedwards/site-runtime/context";
+import { cloudflareBeaconPinned, searchForAgentsMeta } from "@dustinedwards/site-runtime/csp";
 import { loadContent } from "./lib/content.server";
-import { BRAND_GREEN, pageHead } from "./lib/site";
+import {
+  BRAND_GREEN,
+  pageHead,
+  SITE_URL,
+  WEB_ANALYTICS_BEACON,
+  WEB_ANALYTICS_TOKEN,
+} from "./lib/site";
 import { structuredData } from "./lib/structured-data";
 import { THEME_SCRIPT } from "./lib/theme";
 import { ThemeColor } from "capsomer/react/theme-switch";
@@ -76,6 +83,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
         <script dangerouslySetInnerHTML={markup(THEME_SCRIPT)} />
+        {/* Every page leaves with no-transform (workers/app.ts), so Cloudflare adds neither of these and the page
+            writes them itself: the Search for Agents lines and the Web Analytics beacon. */}
+        {searchForAgentsMeta(SITE_URL).map((line) => (
+          <meta key={line.name} {...line} />
+        ))}
+        <script
+          {...cloudflareBeaconPinned(WEB_ANALYTICS_TOKEN)}
+          data-cf-beacon={WEB_ANALYTICS_BEACON}
+          suppressHydrationWarning
+        />
       </head>
       <body>
         {content ? (
