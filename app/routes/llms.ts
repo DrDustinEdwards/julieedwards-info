@@ -7,13 +7,15 @@ import { SITE_URL } from "~/lib/site";
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { content } = await loadContent(getEnv(context));
   const { profile, about, contact } = content;
+  // Carrel may save an About Me with no paragraphs; the intro then holds only the family line.
+  const lastAbout = about.paragraphs.at(-1);
   return llmsResponse({
     origin: SITE_URL,
     request,
     title: profile.name,
     summary: profile.summary,
     intro: [
-      about.paragraphs[about.paragraphs.length - 1],
+      ...(lastAbout ? [lastAbout] : []),
       "## Family\n- Her husband is Dr. Dustin Edwards, Professor and Department Head of Biological Sciences at Tarleton State University (https://dustinedwards.info).",
     ],
     sections: [

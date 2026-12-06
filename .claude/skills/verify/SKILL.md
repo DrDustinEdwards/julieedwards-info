@@ -45,9 +45,9 @@ The title is `Julie Edwards | Bluff Dale ISD School Board Trustee` and `/health`
 answers `"db":"up"` (its `warn` about backups is normal). Any other title means the port
 is someone else's: pick another.
 
-Local cannot show Carrel's edits, previews and scheduled publishes (`test/` proves
+Local cannot show Carrel's edits and previews (`test/` proves
 them), the backup, the media library's R2 files and Images resizing, the edge cache,
-Workers AI, or the profile photo (it loads from `content.julieedwards.info`, which a
+media suggestions (they need `ANTHROPIC_API_KEY`), or the profile photo (it loads from `content.julieedwards.info`, which a
 sandbox cannot reach).
 
 ## 2. Drive the changed flow
@@ -128,12 +128,11 @@ kill $(pgrep -f "react-router dev --port 5317 --strictPort")
 node:sqlite; it takes seconds and needs no server. Run it all, or one file
 (`node --test test/source.test.ts`):
 
-| Area changed                                                 | File                     |
-| ------------------------------------------------------------ | ------------------------ |
-| The copy, its seed, a section's fields (`app/lib/source.ts`) | `test/source.test.ts`    |
-| Carrel's media library, `/media`, used-by and deletes        | `test/media.test.ts`     |
-| Scheduled publishes and the per-minute cron                  | `test/schedules.test.ts` |
-| Layout, CSS, components, the header, headers and CSP, routes | this skill's drive       |
+| Area changed                                                 | File                  |
+| ------------------------------------------------------------ | --------------------- |
+| The copy, its seed, a section's fields (`app/lib/source.ts`) | `test/source.test.ts` |
+| Carrel's media library, `/media`, used-by and deletes        | `test/media.test.ts`  |
+| Layout, CSS, components, the header, headers and CSP, routes | this skill's drive    |
 
 Before the pull request also run `npm run typecheck`, `npm run lint`,
 `npm run format:check` and, as the change calls for, `npm run check:console`,
