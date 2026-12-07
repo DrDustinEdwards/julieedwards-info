@@ -14,6 +14,7 @@
     "0009_section_authors.sql": "e1cf95fada963ee118cd6ef2f48dfc0ed8a93affe5835ac0abfa7ef0fe697f34",
     "0010_drop_section_schedules.sql": "aefc2f2ef496a5403158fe5a241a5dcc24246f8e81805ca85d28bb2f71556c13",
     "0011_cv_sections.sql": "85dbf0d0f7b4c2782599784b5fd64161ce2714ddf2d375f82ccc526c909db4b8",
-    "0012_cv_cleanup.sql": "625a524abbf98d1ecf1529d01cd683ad7d9c725d9b2634b7468b8dc783bf6c0b"
+    "0012_cv_cleanup.sql": "625a524abbf98d1ecf1529d01cd683ad7d9c725d9b2634b7468b8dc783bf6c0b",
+    "0013_media_rights.sql": "8d4c5c77c242f71aff93cae8eca466a564eb0489702f480144cb260acb88a4f8"
   }
 }
