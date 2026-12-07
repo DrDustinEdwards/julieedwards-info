@@ -6,6 +6,7 @@ import type { loader as rootLoader } from "~/root";
 import { pageHead, PRIVACY_PATH, PRIVACY_REVIEWED } from "~/lib/site";
 
 // What the site stores or sends, as the code does it. Not her copy, so it is not in D1.
+// Noindex and out of the sitemap: a short notice, not a page to search for (Google called it a soft 404).
 
 export const headers = () => publicPageHeaders();
 
@@ -17,6 +18,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
     path: PRIVACY_PATH,
     title: `Privacy | ${profile.name}`,
     description: "What this site stores and sends.",
+    noindex: true,
   });
 };
 
