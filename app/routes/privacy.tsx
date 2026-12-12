@@ -48,7 +48,7 @@ export default function Privacy() {
       {
         name: "cap-theme",
         kind: "local storage",
-        does: "remembers your light or dark choice and never leaves your device",
+        does: "your light or dark choice, which never leaves your device",
         lasts: "until you clear your browser's data",
       },
     ],
