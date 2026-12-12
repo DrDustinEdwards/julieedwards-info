@@ -12,7 +12,7 @@ export const INDEXNOW_KEY = "b4b92607de2a2c1bbe46b4b6bf963d13";
 export const ACCESSIBILITY_REVIEWED = "2026-12-06";
 
 export const PRIVACY_PATH = "/privacy";
-export const PRIVACY_REVIEWED = "2026-12-06";
+export const PRIVACY_REVIEWED = "2026-12-12";
 
 /** The forest green of the dark theme's ground and the web manifest. */
 export const BRAND_GREEN = "#15532E";

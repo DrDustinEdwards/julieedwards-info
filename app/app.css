@@ -17,6 +17,7 @@
 @import "capsomer/utilities.css";
 @import "capsomer/button.css";
 @import "capsomer/empty.css";
+@import "capsomer/legal-doc.css";
 @import "capsomer/error-page.css";
 @import "capsomer/site-footer.css";
 
@@ -182,7 +183,8 @@ section {
   text-align: center;
 }
 
-.accessibility-page {
+.accessibility-page,
+.privacy-page {
   padding-block: var(--space-8);
 }
 .accessibility-statement {
