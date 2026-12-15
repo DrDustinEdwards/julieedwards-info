@@ -33,7 +33,7 @@ export default function Privacy() {
     host: "julieedwards.info",
     email,
     updated: PRIVACY_REVIEWED,
-    // wrangler.jsonc: logs on, traces off.
+    // cloudflare.config.ts: logs on, traces off.
     traces: 0,
     features: [
       {

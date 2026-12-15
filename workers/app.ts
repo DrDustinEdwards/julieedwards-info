@@ -15,7 +15,7 @@ import { BRAND_GREEN, INDEXNOW_KEY, SITE_URL } from "../app/lib/site";
 import { withSecurityHeaders } from "./security-headers";
 import { FONT_PRELOADS } from "../app/lib/preloads";
 
-// Bound as RATE_LIMITER (wrangler.jsonc).
+// Bound as RATE_LIMITER (cloudflare.config.ts).
 export { RateLimiter } from "@dustinedwards/site-runtime/rate-limit/durable-object";
 
 const site = defineSite<Env>({
