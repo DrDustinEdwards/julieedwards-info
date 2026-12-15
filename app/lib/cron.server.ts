@@ -1,4 +1,4 @@
-// The scheduled jobs, keyed by the cron that fires them (wrangler.jsonc triggers.crons). The nightly jobs take ten
+// The scheduled jobs, keyed by the cron that fires them (cloudflare.config.ts triggers). The nightly jobs take ten
 // minutes in all, inside a scheduled invocation's 15.
 import { backupJob, siteApiMaintenanceJob, type CronJob } from "@dustinedwards/site-runtime/cron";
 import { pruneNotFoundJob } from "@dustinedwards/site-runtime/not-found";

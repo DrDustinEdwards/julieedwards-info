@@ -5,7 +5,6 @@ React Router 8 on a Cloudflare Worker, with the page's copy in D1 (Drizzle) and 
 
 ## Run locally
 
-    cp wrangler.jsonc.example wrangler.jsonc
     cp .dev.vars.example .dev.vars
     npm install
     npm run db:migrate   # creates the local D1 and writes the copy
