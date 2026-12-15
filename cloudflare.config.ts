@@ -14,7 +14,10 @@ export default defineConfig({
     compatibilityDate: "2026-10-19",
     compatibilityFlags: ["nodejs_compat", "enable_request_signal"],
     entrypoint: "./workers/app.ts",
-    // The Custom Domains the site is served on, as they are attached today.
+    // The site is served on its Custom Domains only, as they are attached today: workers.dev and preview URLs are off,
+    // and a deploy cannot turn them back on.
+    workersDev: false,
+    previewUrls: false,
     domains: ["julieedwards.info", "www.julieedwards.info"],
     // Run the gateway next to D1. The primary is in Chicago (Workers traces, D1 `served_by_colo` ORD, 2026-12-12), so
     // the hint is Azure's Chicago region: with aws:us-east-1 (Virginia) each gateway D1 trip took a median 52 ms, as
