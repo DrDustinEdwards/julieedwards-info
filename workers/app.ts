@@ -4,11 +4,9 @@ import type { ServerBuild } from "react-router";
 import { siteApiStep } from "@dustinedwards/site-api";
 import { standardFiles } from "@drdustinedwards/site-helpers/files";
 import { markdownCopies } from "@drdustinedwards/site-helpers/markdown-copy";
-import { operatorJobTools } from "@dustinedwards/site-runtime/cron";
 import { defineSite, siteRenderer, siteWorker } from "@dustinedwards/site-runtime/worker";
-import { allCronJobs, cronJobs } from "../app/lib/cron.server";
+import { cronJobs, operator } from "../app/lib/cron.server";
 import { carrelApi } from "../app/lib/carrel/handler.server";
-import { backup } from "../app/lib/backup.server";
 import { loadContent } from "../app/lib/content.server";
 import { serveMedia } from "../app/lib/media/serve.server";
 import { BRAND_GREEN, INDEXNOW_KEY, SITE_URL } from "../app/lib/site";
@@ -43,13 +41,7 @@ const site = defineSite<Env>({
         };
       },
     })(request),
-  operator: (env) =>
-    operatorJobTools({
-      db: env.DB,
-      jobs: () => allCronJobs(env),
-      backupStatus: () => backup.status(env),
-      files: ["media"],
-    }),
+  operator,
   steps: [
     // Each size cached at the edge.
     (request, env, _ctx, { url }) =>
