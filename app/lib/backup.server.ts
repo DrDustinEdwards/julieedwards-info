@@ -4,6 +4,10 @@ import { createSiteBackup } from "@dustinedwards/d1-dump";
 
 export const backup = createSiteBackup<Env>({
   dump: {
+    // Gzipped, and 14 days here: the Amazon copy (capsid-backups) holds the weekly and monthly history.
+    compress: true,
+    retention: { policy: { daily: 14, weekly: 0, monthly: 0 } },
+
     required: ["section_revisions"],
     counted: ["sections"],
     exclude: ["preview_links"],
